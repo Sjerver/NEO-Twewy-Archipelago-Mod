@@ -57,25 +57,14 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
                 if (shop.mBrand != Brand.ELabel.NoBrand && shop.mBrand == inBrand && skillTree.mReleaseValue <= brandInfo.VipLevel)
                 {
-                    
+                    //MelonLogger.Msg($"Location {item.locationName} is correct {inBrand} and VIP level");
                     if (!Core.save.IsLocationChecked(archipelagoLocationID))
-                    {
-                        //Has the corresponding node been unlocked (relationship)?
-                        if (relationshipFound || skillGot)
-                        {
-                            //Node has been found already, so we need to manually unlock the location since the relationshipMet will not be set again
-                            //MelonLogger.Msg("Node has been found already, so we need to manually unlock the location since the relationshipMet will not be set again");
+                    { //Since there might be multiple Nodes for one brand, we cannot call the normal behaviour!
                             __instance.SetIsRelationshipData((int)skillTree.Id, true);
                             allowNormalCodeExecution = false;
                         }
                         else
                         {
-                            //Else: Node has not been found yet, so we can continue normal code, since next time location is found instead
-                            //MelonLogger.Msg("Node has not been found yet, so we can continue normal code, since next time location is found instead");
-                        }
-                    }
-                    else
-                    {
                         //Location is already done, so we cannot continue normal code
                         //MelonLogger.Msg("Location is already done, so we cannot continue normal code");
                         allowNormalCodeExecution = false;
