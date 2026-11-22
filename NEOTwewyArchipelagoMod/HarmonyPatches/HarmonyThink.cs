@@ -2,24 +2,63 @@
 using Il2Cpp;
 using Il2CppMaster;
 using Il2CppUI.Think;
+using System.Linq;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
 {
+    [HarmonyPatch(typeof(ThinkingBoard3DSelectController))]
+    public static class PatchThinkingBoard3DSelectController
+    {
+        [HarmonyPrefix]
+        [HarmonyPatch("CreateDataList")]
+        public static void PreCreateDataList(ThinkingBoard3DSelectController __instance)
+        {
+            var managementArray = MasterDataBase<BoardManagement>.Array;
+
+            managementArray[0].mDay = FieldCommonData.ConvectDayToDayInfo(SaveLoadController.Get<SaveDataField>().m_CurrentPlayDateDay);
+        }
+    }
+
+    [HarmonyPatch(typeof(ThinkingBoard3DSelectObject))]
+    public static class ThinkingBoard3DSelectObjectPatchArchipelagoBoard
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch("SetParam")]
+        public static void PostSetParam(ThinkingBoard3DSelectObject __instance)
+        {
+            if ((AllBoard.ELabel)__instance.mAllBoard.Id == AllBoard.ELabel.Board_w1d0)
+            {
+                __instance.mText.text = "Archipelago";
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(ThinkingBoardScrollController))]
+    public static class ThinkingBoardScrollControllerPatch
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch("UpdateBoard")]
+        public static void PostUpdateBoard(ThinkingBoardScrollController __instance)
+        {
+            if (__instance.mAllBoardID == AllBoard.ELabel.Board_w1d0)
+            {
+                __instance.mTextTitle.Text.SetText("Skills/Message Log");
+                __instance.mDayText.SetText($"{Core.syncState.ToString()}");
+            }
+        }
+    }
+
+
     [HarmonyPatch(typeof(ThinkingBoardValueObject))]
     public static class PatchThinkingBoardValueObject
     {
         public static bool __thinking_initialized = false;
 
-        public static List<int> first_boards = new List<int>
+        public static Dictionary<int, string> first_boards = new Dictionary<int, string>
         {
-            1001010, //Day 0 start board
-            1101010, //Day 1 start board
-            1201010, //Day 2 start board
-            1301010,
-            1401010,
-            1501010,
-            1601010,
-            1701010
+            { 1001010, "skills"},
+            { 1002010, "message_log"},
+
         };
 
         [HarmonyPostfix]
@@ -31,8 +70,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 var thinkArray = MasterDataBase<BoardData>.Array;
                 foreach (BoardData boardData in thinkArray)
                 {
-                    if (first_boards.Contains((int)boardData.Id))
-                    { 
+                    if (first_boards.TryGetValue((int)boardData.Id, out string __))
+                    {
                         //MelonLogger.Msg("Day 0 start board flag change");
                         boardData.mOpenScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
                         boardData.mCheckScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
@@ -41,9 +80,10 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 }
                 __thinking_initialized = true;
             }
+            
 
             //MelonLogger.Msg($"Thinking board updated: {__instance.mBoardData.Id} - {__instance.mText.text}");
-            if (first_boards.Contains((int)__instance.mBoardData.Id))
+            if (first_boards.TryGetValue((int)__instance.mBoardData.Id, out string messageType))
             {
                 //string finalString = "Unchecked locations: \n";
                 //List<ArchipelagoItem> missingLocations = Core.save.GetMissingLocations();
@@ -53,39 +93,45 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 //}
 
                 //__instance.mText.text = finalString;
-
-                string finalString = "Obtained Skills: \n";
-                foreach (Skill skill in MasterDataBase<Skill>.Array)
+                if(messageType == "skills")
                 {
-                    SaveDataSkill saveData = SaveLoadController.Get<SaveDataSkill>();
-                    if (saveData.GetIsSkill((Skill.ELabel)skill.Id))
+                    string finalString = "Obtained Skills: \n";
+                    foreach (Skill skill in MasterDataBase<Skill>.Array)
                     {
-                        if(skill.Name == "Sphere_Reward_Item")
+                        SaveDataSkill saveData = SaveLoadController.Get<SaveDataSkill>();
+                        if (saveData.GetIsSkill((Skill.ELabel)skill.Id))
                         {
-                            ArchipelagoLocationID locationID = new GameLocationID((long)skill.Id).ToArchipelagoLocation(LocationType.Skill);
-                            if(locationID.TryGetItem(out ArchipelagoItem item))
+                            if (skill.Name == "Sphere_Reward_Item")
                             {
-                                finalString += $"- {TextManager.GetText(skill.Name)} {item.name} \n";
-                            }
-                        } else if (skill.Name == "SKL_Name_0033")
-                        { //For "Bon Appetit" we should get the shops name
-                            foreach (Shop shop in MasterDataBase<Shop>.Array)
-                            {
-                                if(shop.Skill == (Skill.ELabel)skill.Id){
-                                    finalString += $"- {TextManager.GetText(skill.Name)} ({TextManager.GetText(shop.Name)}) \n";
-                                    break;
+                                ArchipelagoLocationID locationID = new GameLocationID((long)skill.Id).ToArchipelagoLocation(LocationType.Skill);
+                                if (locationID.TryGetItem(out ArchipelagoItem item))
+                                {
+                                    finalString += $"- {TextManager.GetText(skill.Name)} {item.name} \n";
                                 }
                             }
+                            else if (skill.Name == "SKL_Name_0033")
+                            { //For "Bon Appetit" we should get the shops name
+                                foreach (Shop shop in MasterDataBase<Shop>.Array)
+                                {
+                                    if (shop.Skill == (Skill.ELabel)skill.Id)
+                                    {
+                                        finalString += $"- {TextManager.GetText(skill.Name)} ({TextManager.GetText(shop.Name)}) \n";
+                                        break;
+                                    }
+                                }
 
-                        } else
-                        {
-                            finalString += $"- {TextManager.GetText(skill.Name)} \n";
+                            }
+                            else
+                            {
+                                finalString += $"- {TextManager.GetText(skill.Name)} \n";
+                            }
+
                         }
-                            
+
                     }
-                    
+                    __instance.mText.text = finalString;
                 }
-                __instance.mText.text = finalString;
+                
             }
         }
     }
