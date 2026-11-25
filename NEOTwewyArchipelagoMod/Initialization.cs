@@ -1,6 +1,7 @@
 ﻿using Il2CppMaster;
 using Il2CppUI.Utility;
 using MelonLoader;
+using NEOTwewyArchipelagoMod.HarmonyPatches;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +27,7 @@ namespace NEOTwewyArchipelagoMod
             InitializeShopGoods();
             InitializePigDrops();
             InitializeSNSPoints();
+            IconReplacement.ExtractSprites();
         }
 
         public static void InitializeNoiseDrops()

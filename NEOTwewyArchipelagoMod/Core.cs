@@ -445,6 +445,7 @@ namespace NEOTwewyArchipelagoMod
         public override void OnApplicationQuit()
         {
             if (syncState == SyncState.WrongSeed) { return; }
+            IconReplacement.RemoveSprites();
             save.Save();
 
         }

@@ -9,6 +9,7 @@ using Il2CppUI.Utility;
 using MelonLoader;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -54,9 +55,10 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     //----------------------------------------------------------------------------------------------------------------
     public static class IconReplacement
     {
+        private static string BOOK_PATH = "Mods/NeoTwewyArchipelago/Resources/yellow_book.png";
+
         public static void SetCustomSprite(ArchipelagoItem item, Image image, Action<Image> setImage)
         {
-            image.canvasRenderer.SetColor(Color.white);
             if (!item.IsItemFromOurSlot() || item.itemType == ItemType.AllItems)
             {
                 
@@ -100,33 +102,95 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 Sprite sprite = UISpriteBank.Instance.GetSprite(brandAtlasPath, brandSpriteName);
                 image.sprite = sprite;
                 setImage(image);
-            } 
-            //else if (item.itemType == ItemType.Skill)
-            //{
-            //    AllItems itemObject = MasterDataBase<AllItems>.Get(31125); //Yellow Book
+            }
+            else if (item.itemType == ItemType.Skill)
+            {
+                if (!File.Exists(BOOK_PATH))
+                {
+                    ExtractSprites();
+                }
 
-            //    string atlasPath = UIUtility.GetItemAtlasPath(itemObject);
-            //    string spriteName = UIUtility.GetItemImageName(itemObject);
+                //Yellow -> Purple
+                image.sprite = getColoredSprite(BOOK_PATH, -130f);
+                setImage(image);
+            }
+        }
 
-            //    Sprite sprite = UISpriteBank.Instance.GetSprite(atlasPath, spriteName);
+        public static Sprite getColoredSprite(string path, float hueShift)
+        {
+            byte[] data = File.ReadAllBytes(path);
 
-            //    image.sprite = sprite;
-            //    image.canvasRenderer.SetColor(new Color(0.545f, 0.31f, 0.612f));
-            //    setImage(image);
-            //}
-            //else if (item.itemType == ItemType.Keyword)
-            //{
-            //    AllItems itemObject = MasterDataBase<AllItems>.Get(31125); //Yellow Book
+            Texture2D tex = new Texture2D(2, 2);
+            ImageConversion.LoadImage(tex, data);
 
-            //    string atlasPath = UIUtility.GetItemAtlasPath(itemObject);
-            //    string spriteName = UIUtility.GetItemImageName(itemObject);
+            Color[] pixels = tex.GetPixels();
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color pixel = pixels[i];
 
-            //    Sprite sprite = UISpriteBank.Instance.GetSprite(atlasPath, spriteName);
+                Color.RGBToHSV(pixel, out float h, out float s, out float v);
+                h = (h + hueShift / 360f + 1f) % 1f;
+                Color shifted = Color.HSVToRGB(h, s, v);
 
-            //    image.sprite = sprite;
-            //    image.canvasRenderer.SetColor(new Color(0.949f, 0.612f, 0f));
-            //    setImage(image);
-            //}
+                pixels[i] = new Color(shifted.r, shifted.g,shifted.b,pixel.a);
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+
+            Sprite newSprite = Sprite.Create(tex,new Rect(0, 0, tex.width, tex.height),new Vector2(0.5f, 0.5f));
+            return newSprite;
+        }
+
+        public static Texture2D ExtractSpriteTexture(Sprite sprite)
+        {
+            Texture2D source = sprite.texture;
+            Rect rect = sprite.textureRect;
+
+            //MelonLogger.Msg($"Rect: {sprite.rect}");
+            //MelonLogger.Msg($"TextureRect: {sprite.textureRect}");
+            //MelonLogger.Msg($"TextureRectOffset: {sprite.textureRectOffset}");
+            //MelonLogger.Msg($"Texture: {sprite.texture.width}x{sprite.texture.height}");
+
+            RenderTexture renderTexture = RenderTexture.GetTemporary(source.width,source.height,0,RenderTextureFormat.ARGB32);
+
+            Graphics.Blit(source, renderTexture);
+
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = renderTexture;
+
+            Texture2D readableTexture = new Texture2D((int)rect.width,(int)rect.height,TextureFormat.RGBA32,false);
+            rect.y = source.height -(rect.height + rect.y);
+            readableTexture.ReadPixels(rect,0,0);
+
+            readableTexture.Apply();
+
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(renderTexture);
+
+            return readableTexture;
+        }
+
+        public static void ExtractSprites()
+        {
+            if (!File.Exists(BOOK_PATH))
+            {
+                AllItems itemObject = MasterDataBase<AllItems>.Get(31125); //Yellow Book
+
+                string atlasPath = UIUtility.GetItemAtlasPath(itemObject);
+                string spriteName = UIUtility.GetItemImageName(itemObject);
+
+                Sprite sprite = UISpriteBank.Instance.GetSprite(atlasPath, spriteName);
+                Texture2D readableTexture = ExtractSpriteTexture(sprite);
+
+                byte[] png = ImageConversion.EncodeToPNG(readableTexture);
+                File.WriteAllBytes(BOOK_PATH, png);
+            }
+        }
+
+        public static void RemoveSprites()
+        {
+            File.Delete(BOOK_PATH);
         }
     }
 
