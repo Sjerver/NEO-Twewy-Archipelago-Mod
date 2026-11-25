@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.UI;
 using static Il2Cpp.SaveDataShop;
 using static Il2CppTMPro.SpriteAssetUtilities.TexturePacker;
 using static MelonLoader.MelonLogger;
@@ -38,7 +39,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         public static void Prefix(ShopScrollController __instance, ref int dataID)
         {
             ShopScrollControllerInstance = __instance;
-            UISpriteBankPatch.CharacterIconLoader = new UIImageLoaderPersonal();
+            UISpriteBankPatch.ResetLoader();
             Initialization.InitializeShopGoods();
         }
 
@@ -181,24 +182,25 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     {
                         __instance.mValuablesDescription.mFlavorText.text = $"Friendship points can be used to unlock skills in the Social Network.";
                     } else if (archiItem.itemType == ItemType.Skill)
-                    {
+                    { //TODO: Up an Over not working?
                         Skill skill = MasterDataBase<Skill>.Get((int)archiItem.id);
                         __instance.mValuablesDescription.mFlavorText.text = $"{TextManager.GetText(skill.Info)}";
                     }
 
-                        IconReplacement.SetCustomSprite(archiItem, Sprite => SetSprite(__instance, Sprite));
+                        IconReplacement.SetCustomSprite(archiItem, __instance.mValuablesDescription.mItemImage, (image) => SetImage(__instance, image));
                 }
             }
 
             
         }
 
-        public static void SetSprite(ShopDescriptionController __instance, Sprite sprite)
+        public static void SetImage(ShopDescriptionController __instance, Image image)
         {
             if (__instance.mValuablesDescription != null)
             {
-                var image = __instance.mValuablesDescription.mItemImage;
-                image.sprite = sprite;
+                //var image = __instance.mValuablesDescription.mItemImage;
+                //image.sprite = sprite;
+                __instance.mValuablesDescription.mItemImage = image;
             }
         }
     }
@@ -215,16 +217,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             ShopGoods goods = shopInfo.MasterShopGoods;
             if (goods.Item == (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID && Core.save.TryGetArchipelagoItem(new GameLocationID(goods.mId).ToArchipelagoLocation(LocationType.ShopGood), out ArchipelagoItem archiItem))
             {
-                IconReplacement.SetCustomSprite(archiItem, Sprite => SetSprite(__instance, Sprite));
+                IconReplacement.SetCustomSprite(archiItem, __instance.mBadgeImage, (image) => SetImage(__instance, image));
             }
         }
 
-        public static void SetSprite(ShopScrollObject __instance, Sprite sprite)
+        public static void SetImage(ShopScrollObject __instance, Image image)
         {
             if (__instance.mBadgeImage != null)
             {
-                var image = __instance.mBadgeImage;
-                image.sprite = sprite;
+                //var image = __instance.mBadgeImage;
+                //image.sprite = sprite;
+                __instance.mBadgeImage = image;
             }
         }
     }

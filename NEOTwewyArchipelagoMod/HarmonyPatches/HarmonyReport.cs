@@ -14,6 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.UI;
 using static Il2CppTMPro.SpriteAssetUtilities.TexturePacker;
 using static Il2CppUI.Battle.BattleResultBadgeController;
 using static Il2CppUI.Report.UINoiseReport;
@@ -28,6 +29,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         public static void PreUpdateParam(EnemyReport __0, DropInfo __instance)
         {
             Initialization.InitializeNoiseDrops();
+            UISpriteBankPatch.ResetLoader();
         }
 
         [HarmonyPostfix]
@@ -72,19 +74,20 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         badge.mBadgeNoText.SetText($"{item.player}");
                     }
                     int brandIndex = i;
-                    IconReplacement.SetCustomSprite(item, Sprite => SetSprite(__instance, Sprite, brandIndex));
+                    IconReplacement.SetCustomSprite(item, badge.mBadgeImage, image => SetImage(__instance, image, brandIndex));
                 }
             }
         }
 
 
-        public static void SetSprite(DropInfo __instance, Sprite sprite, int index)
+        public static void SetImage(DropInfo __instance, Image image, int index)
         {
             DropInfo.DropBadge badge = __instance.mDropBadgeList[index];
             if (badge.mBadgeImage != null)
             {
-                var image = badge.mBadgeImage;
-                image.sprite = sprite;
+                //var image = badge.mBadgeImage;
+                //image.sprite = sprite;
+                badge.mBadgeImage = image;
             }
         }
     }

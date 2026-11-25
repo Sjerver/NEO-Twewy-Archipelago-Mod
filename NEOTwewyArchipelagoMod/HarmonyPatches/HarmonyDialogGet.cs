@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.UI;
 using static MelonLoader.MelonLogger;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
@@ -73,12 +74,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             }
         }
 
-        public static void SetSprite(DialogGetUI __instance, Sprite sprite)
+        public static void SetImage(DialogGetUI __instance, Image image)
         {
-            __instance.mItemImage.sprite = sprite;
+            __instance.mItemImage = image;
             if (__instance.mBadge)
             {
-                __instance.mBadge.mBadgeImage.sprite = sprite;
+                __instance.mBadge.mBadgeImage = image;
             }
             
         }
@@ -99,7 +100,13 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
                 if (currentItem.IsItemFromOurSlot())
                 {
-                    IconReplacement.SetCustomSprite(currentItem, sprite => SetSprite(__instance, sprite));
+                    
+                    Image oldImage = __instance.mItemImage;
+                    if (__instance.mBadge)
+                    {
+                        oldImage = __instance.mBadge.mBadgeImage;
+                    }
+                    IconReplacement.SetCustomSprite(currentItem, oldImage, image => SetImage(__instance, image));
 
                     //ItemType special SubText Handling?
                     if (currentItem.itemType == ItemType.AllItems)

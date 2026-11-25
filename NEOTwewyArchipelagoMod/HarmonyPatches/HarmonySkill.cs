@@ -81,7 +81,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 GameLocationID gameLocationID = new GameLocationID(inIndex);
                 ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.Skill);
-                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
+                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) {
+                    if (Core.DEBUG)
+                    {
+                        MelonLogger.Msg($"Skill {archipelagoLocationID} queued but not a valid location");
+                    }
+                    return true; }
 
                 //MelonLogger.Msg($"SetIsSkillData Archipelago {item.locationName} {inIndex} ");
                 Core.save.enqueueLocation(archipelagoLocationID);
