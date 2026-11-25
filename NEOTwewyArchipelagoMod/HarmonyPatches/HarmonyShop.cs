@@ -186,8 +186,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         Skill skill = MasterDataBase<Skill>.Get((int)archiItem.id);
                         __instance.mValuablesDescription.mFlavorText.text = $"{TextManager.GetText(skill.Info)}";
                     }
+                    else if (archiItem.itemType == ItemType.Keyword)
+                    {
+                        __instance.mValuablesDescription.mFlavorText.text = $"A keyword used for imprinting.";
+                    }
 
-                        IconReplacement.SetCustomSprite(archiItem, __instance.mValuablesDescription.mItemImage, (image) => SetImage(__instance, image));
+                    IconReplacement.SetCustomSprite(archiItem, __instance.mValuablesDescription.mItemImage, (image) => SetImage(__instance, image));
                 }
             }
 

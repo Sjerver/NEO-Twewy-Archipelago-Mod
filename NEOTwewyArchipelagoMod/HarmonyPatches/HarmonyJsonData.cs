@@ -93,7 +93,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 JObject root = JObject.Parse(__result);
                 JArray targets = (JArray)root["mTarget"];
 
-                if (Core.DEBUG || Core.ENEMY_HP_1)
+                if (Core.ENEMY_HP_1)
+                //if (Core.DEBUG || Core.ENEMY_HP_1)
                 {
                     MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Crimson, "Set Enemy HP to 1");
                     for (int i = 0; i < targets.Count; i++)

@@ -114,6 +114,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 image.sprite = getColoredSprite(BOOK_PATH, -130f);
                 setImage(image);
             }
+            else if (item.itemType == ItemType.Keyword)
+            {
+                if (!File.Exists(BOOK_PATH))
+                {
+                    ExtractSprites();
+                }
+
+                //Yellow -> Light Green
+                image.sprite = getColoredSprite(BOOK_PATH, 30f);
+                setImage(image);
+            }
         }
 
         public static Sprite getColoredSprite(string path, float hueShift)

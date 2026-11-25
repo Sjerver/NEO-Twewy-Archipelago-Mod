@@ -128,6 +128,9 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     {
                         Skill skill = MasterDataBase<Skill>.Get((int)currentItem.id);
                         __instance.SetSubText($"{TextManager.GetText(skill.Info)}");
+                    } else if (currentItem.itemType == ItemType.Keyword)
+                    {
+                        __instance.SetSubText($"A keyword used for imprinting.");
                     }
                 }
 

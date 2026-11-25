@@ -6,6 +6,7 @@ using Il2CppMaster;
 using Il2CppSteamworks;
 using MelonLoader;
 using NEOTwewyArchipelagoMod;
+using NEOTwewyArchipelagoMod.HarmonyPatches;
 using Newtonsoft;
 using Newtonsoft.Json;
 using System.ComponentModel;
@@ -27,6 +28,7 @@ namespace NEOTwewyArchipelagoMod
 
         public static long DLC_LOCATION_MODIFIER = 1_900_000;
         public static long SCENARIO_LOCATION_MODIFIER   = 1_000_000;
+        public static long IMPRINT_KEYWORD_LOCATION_MODIFIER = 700_000;
         public static long SKILL_LOCATION_MODIFIER      = 600_000;
         public static long SOCIAL_NODE_LOCATION_MODIFIER = 500_000;
         public static long PIG_DROP_MODIFIER            = 410_000;
@@ -57,6 +59,10 @@ namespace NEOTwewyArchipelagoMod
             else if (id >= SCENARIO_LOCATION_MODIFIER)
             {
                 return LocationType.ScenarioReward;
+            }
+            else if (id >= IMPRINT_KEYWORD_LOCATION_MODIFIER)
+            {
+                return LocationType.ImprintKeyword;
             }
             else if (id >= SKILL_LOCATION_MODIFIER)
             {
@@ -111,6 +117,9 @@ namespace NEOTwewyArchipelagoMod
                 case LocationType.ScenarioReward:
                     gameID = gameID - SCENARIO_LOCATION_MODIFIER;
                     break;
+                case LocationType.ImprintKeyword:
+                    //No game id to get
+                    break;
                 case LocationType.Skill:
                     gameID = gameID - SKILL_LOCATION_MODIFIER;
                     break;
@@ -157,6 +166,12 @@ namespace NEOTwewyArchipelagoMod
                     break;
                 case LocationType.ScenarioReward:
                     archiID = archiID + SCENARIO_LOCATION_MODIFIER;
+                    break;
+                case LocationType.ImprintKeyword:
+                    if (ImprintDataManager.TryGetImprintLocationId(archiID, out archiID)) { } else
+                    {
+                        throw new KeyNotFoundException($"No game location mapping found for ImprintKeyword location {rawID.Value}");
+                    }                  
                     break;
                 case LocationType.Skill:
                     archiID += SKILL_LOCATION_MODIFIER;
@@ -341,7 +356,8 @@ namespace NEOTwewyArchipelagoMod
         AllItems,
         Skill,
         SocialNode,
-        VIP
+        VIP,
+        Keyword
     }
 
     public enum LocationType
@@ -356,7 +372,8 @@ namespace NEOTwewyArchipelagoMod
         PigDrop,
         DLC,
         SocialNode,
-        VIP
+        VIP,
+        ImprintKeyword
     }
 
     [TypeConverter(typeof(GameLocationIDTypeConverter))]

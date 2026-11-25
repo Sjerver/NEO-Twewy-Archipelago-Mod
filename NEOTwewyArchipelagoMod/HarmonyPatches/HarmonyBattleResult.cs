@@ -3,6 +3,7 @@ using Il2Cpp;
 using Il2CppHnLib;
 using Il2CppMaster;
 using Il2CppNoise.Pig;
+using Il2CppSystem;
 using Il2CppUI.Battle;
 using Il2CppUI.Shop;
 using Il2CppUI.Utility;
@@ -105,14 +106,23 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     {
         [HarmonyPrefix]
         [HarmonyPatch("AddDropInfo")]
-        public static bool AddDropInfo(ref Badge.ELabel badge, int recordID, int difficulty)
+        public static bool AddDropInfo(BattleResultData __instance, ref Badge.ELabel badge, int recordID, int difficulty)
         {
             Initialization.InitializeNoiseDrops();
 
             List<int> PIG_NOISE_REPORT_ID = [57, 60, 59, 58, 61, 66, 65, 63, 64, 62];
-            if (PIG_NOISE_REPORT_ID.Contains(recordID)) { return true; }
-           
+            if (PIG_NOISE_REPORT_ID.Contains(recordID)) {
+                //if (Core.DEBUG) { MelonLogger.Msg($"PIG detected was Badge {badge} from {recordID} on {difficulty}"); }
+                return true; 
+            }
 
+            if(recordID == -1)
+            {//Gold Pig in Fuya Fight uses this?
+                //TODO: Make exception for Fuya Gold Pig and somehow need to know if it is Fuya Gold Pig???
+                return true;
+            }
+
+            
             //MelonLogger.Msg($"Originally was Badge {badge} from {recordID} on {difficulty}");
             //Modify drop to what we expect it to be (to catch different versions of the same "record" enemy)
             EnemyReport currentReport = MasterDataBase<EnemyReport>.Get(recordID);
@@ -168,7 +178,6 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             //        Core.archiItemDisplayQueue.Enqueue(actualItem);
             //    }
 
-               
             //}
             Core.save.enqueueLocation(archiLocation);
         }

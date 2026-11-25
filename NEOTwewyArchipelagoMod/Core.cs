@@ -88,6 +88,7 @@ namespace NEOTwewyArchipelagoMod
         {
             Config.Load(); //Load config with hostname, port, slotname, and password
             NEOTwewyDataManager.Initialize(); //Load data from external jsons
+            ImprintDataManager.Initialize();
 
             if (!client.AttemptConnectionSync())
             {
@@ -99,7 +100,7 @@ namespace NEOTwewyArchipelagoMod
             //Assemble new rewards for every item so archipelago can hand them out
             ArchipelagoData.AssembleNewRewards();
             PigLocator.Initialize();
-
+            
             LoggerInstance.Msg("Initialized.");
         }
 
@@ -303,16 +304,16 @@ namespace NEOTwewyArchipelagoMod
                 int gameDay = SaveLoadController.Get<SaveDataField>().GetScenarioDateDay();
                 GameLocationID locationID = ScenarioFlagList.endOfDayFlag.FirstOrDefault(x => x.Value.Item1 == gameDay).Value.Item2;
                 ArchipelagoLocationID aLocationID = (ArchipelagoLocationID)ArchipelagoData.GetArchipelagoLocation(locationID, LocationType.ScenarioReward);
-                bool dayLocationReached = save.IsLocationChecked(aLocationID);
-                if (dayLocationReached)
-                {
-                    FieldManager.Instance.m_FieldSequenceComponent.ChangeState(new Action(FieldManager.Instance.m_FieldSequenceComponent.State_NextDayFadeout));
-                }
-                else
-                {
-                    MelonLogger.Msg($"{gameDay} has not yet been beaten");
-                }
-
+                //bool dayLocationReached = save.IsLocationChecked(aLocationID);
+                //if (dayLocationReached)
+                //{
+                //    FieldManager.Instance.m_FieldSequenceComponent.ChangeState(new Action(FieldManager.Instance.m_FieldSequenceComponent.State_NextDayFadeout));
+                //}
+                //else
+                //{
+                //    MelonLogger.Msg($"{gameDay} has not yet been beaten");
+                //}
+                FieldManager.Instance.m_FieldSequenceComponent.ChangeState(new Action(FieldManager.Instance.m_FieldSequenceComponent.State_NextDayFadeout));
 
             }
 
@@ -390,7 +391,7 @@ namespace NEOTwewyArchipelagoMod
                         }
 
                     }
-
+                    //Keywords can never display anything so nothing needed here
                 }
 
             }
@@ -478,7 +479,7 @@ namespace NEOTwewyArchipelagoMod
                 if (gameDay <= collectedSecretReports)
                 {
                     furthestDayReached++;
-                    if (furthestDayReached == 5) { save.setGoalAchieved(true); }
+                    if (furthestDayReached == 6) { save.setGoalAchieved(true); }
                     return true;
                 }
                 else
@@ -634,6 +635,9 @@ namespace NEOTwewyArchipelagoMod
                 else if (rewardToTrigger.itemType == ItemType.Skill)
                 {
                     SphereRewardGet.CustomRewardGet(rewardToTrigger);
+                } else if (rewardToTrigger.itemType == ItemType.Keyword)
+                {
+                    PatchFieldManagerImprint.CustomReserveImprintKeyword(rewardToTrigger);
                 }
                 else
                 {

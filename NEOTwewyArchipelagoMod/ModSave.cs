@@ -240,6 +240,11 @@ namespace NEOTwewyArchipelagoMod
                         //Everything but "container items" are handled via server
                         break;
 
+                    case LocationType.ImprintKeyword:
+                        //Cannot display anything naturally, most is handled by server
+                        archipelagoItemCheck = true;
+                        break;
+
                     case LocationType.Vanilla:
                     case LocationType.ArchipelagoReceive:
                         break;
@@ -261,6 +266,7 @@ namespace NEOTwewyArchipelagoMod
 
                         case ItemType.SocialNode:
                         case ItemType.VIP:
+                        case ItemType.Keyword:
                             //MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red,"CharacterNode item not implemented yet");
                             //Currently we dont need to do anything here, since always handled by server
                             break;

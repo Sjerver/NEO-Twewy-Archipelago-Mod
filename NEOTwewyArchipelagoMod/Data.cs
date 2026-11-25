@@ -1863,6 +1863,7 @@ namespace NEOTwewyArchipelagoMod
                 {Scenario.EName.story_w1d2_90_010_main,(2, new GameLocationID(102))},
                 {Scenario.EName.story_w1d3_90_010_main,(3, new GameLocationID(103))},
                 {Scenario.EName.story_w1d4_90_010_main,(4, new GameLocationID(104))},
+                {Scenario.EName.story_w1d5_09_010_mission,(5, new GameLocationID(105))},
             };
     }
     public static class CustomEventData
