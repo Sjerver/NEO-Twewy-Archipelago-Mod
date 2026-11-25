@@ -360,7 +360,7 @@ namespace NEOTwewyArchipelagoMod
         {
             if (Data.hintedForDay.ContainsKey(day))
             {
-                MelonLogger.Msg($"{day} ->{Data.hintedForDay[day]}");
+                //MelonLogger.Msg($"{day} ->{Data.hintedForDay[day]}");
                 return Data.hintedForDay[day];
             }
             return false;

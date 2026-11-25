@@ -182,5 +182,47 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             Core.save.enqueueLocation(archiLocation);
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch("SetDrop")]
+        public static void PreSetDrop(ref EnemyBase enemy, DifficultyLevel.ELabel dropDifficulty)
+        {
+            Initialization.InitializePigDrops();
+            Badge.ELabel badge;
+            //MelonLogger.Msg($"Item Drop from enemy {enemy.EnemyDataId}");
+            if (PigLocator.TryGetArchiId(new GameLocationID(enemy.EnemyDataId), out ArchipelagoLocationID archiLocation)){
+                //MelonLogger.Msg($"Got Archi Id for {enemy.EnemyDataId}");
+                if (Core.save.TryGetArchipelagoItem(archiLocation, out ArchipelagoItem item))
+                {
+                    //MelonLogger.Msg($"Got Archi Item for {item.locationName}");
+                    Core.save.enqueueLocation(archiLocation);
+                    if (item.itemType != ItemType.AllItems)
+                    {
+                        badge = UIUtility.GetBadgeLabel(MasterDataBase<AllItems>.Get((int)Core.ARCHIPELAGO_ITEM_ID));
+                    } else
+                    {
+                        AllItems itemObject = MasterDataBase<AllItems>.Get((int)item.id);
+                        ItemConst.EItemType itemType = itemObject.ItemType;
+
+                        if (itemType != ItemConst.EItemType.Badge || item.count > 1)
+                        { //Replace with Archpelago item
+
+                            badge = UIUtility.GetBadgeLabel(MasterDataBase<AllItems>.Get((int)Core.ARCHIPELAGO_ITEM_ID));
+                        }
+                        else
+                        { //Use the real badge
+
+                            badge = UIUtility.GetBadgeLabel(itemObject);
+                        }
+                    }
+                    for(int i = 0; i < enemy.EnemyDataMD.mDrop.Length; i++)
+                    {
+                        enemy.EnemyDataMD.mDrop[i] = badge;
+                    }
+                }
+
+            }
+
+        }
+
     }
 }
