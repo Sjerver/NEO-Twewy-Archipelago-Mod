@@ -722,48 +722,4 @@ namespace NEOTwewyArchipelagoMod
 
     }
 
-    public class QueuedReward : ArchipelagoItem
-    {//This class is used for rewards received from the server
-
-        public long ItemIndex { get; set; }
-
-        [JsonConstructor]
-        public QueuedReward(long index, long id, string name, ArchipelagoLocationID locationID, string locationName, long archipelagoID, string itemGame, long count, string player, ItemType type, ItemFlags flags, int location_playerID) :
-            base(id, name, locationID, locationName, archipelagoID, itemGame, count, player, type, flags, location_playerID)
-        {
-            ItemIndex = index;
-        }
-
-        public QueuedReward(int itemId, ItemType type = ItemType.AllItems) :
-            base(itemId, "INVALID ITEM", new ArchipelagoLocationID(-1), "INVALID LOCATION", itemId, "NO GAME", 1, "NO PLAYER", type, ItemFlags.None, Core.client.Slot)
-        {//Used for debug item giving
-            ItemIndex = -1000;
-        }
-
-        public QueuedReward(PendingItem pendingItem) :
-            base(pendingItem)
-        {
-            ItemIndex = pendingItem.Index;
-        }
-
-        public int RewardID()
-        {
-            //MelonLogger.Msg(this);
-            return ArchipelagoData.ReceivableRewards[archipelagoID].reward_ID;
-        }
-
-        public int GameID()
-        {
-            return (int)this.id;
-        }
-    }
-
-    public class HintOnlyItem : ArchipelagoItem
-    {
-        [JsonConstructor]
-        public HintOnlyItem(long itemId, long locationID, int location_playerID) :
-            base(itemId, "INVALID ITEM", new ArchipelagoLocationID(locationID), "INVALID LOCATION", itemId, "NO GAME", 1, "NO PLAYER", ItemType.OtherGame, ItemFlags.Advancement, location_playerID)
-        {
-        }
-    }
 }

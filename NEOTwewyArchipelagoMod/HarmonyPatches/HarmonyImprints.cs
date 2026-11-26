@@ -213,7 +213,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("GetTextImportant")]
         [HarmonyPostfix]
         public static void PostGetTextImportant(SnsDataAccessor.SnsParam __instance, ref SnsDataAccessor.SnsParam.ETextImportant __result)
-        { //TODO: Test if this works
+        { //TODO: Test if this works. Did not seem like it?
             int allKeywords = 0;
             int readKeywords = 0;
             foreach(uint index in __instance.Data)

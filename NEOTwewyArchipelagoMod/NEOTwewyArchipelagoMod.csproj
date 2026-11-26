@@ -275,6 +275,7 @@
 	<ItemGroup>
 		<Compile Include="ArchipelagoClient.cs" />
 		<Compile Include="ArchipelagoData.cs" />
+		<Compile Include="ArchipelagoItem.cs" />
 		<Compile Include="HarmonyPatches\HarmonyDLCItems.cs" />
 		<Compile Include="HarmonyPatches\HarmonyMenus.cs" />
 		<Compile Include="HarmonyPatches\HarmonyDialogGet.cs" />

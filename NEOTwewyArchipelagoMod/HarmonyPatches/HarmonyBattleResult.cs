@@ -117,8 +117,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             }
 
             if(recordID == -1)
-            {//Gold Pig in Fuya Fight uses this?
-                //TODO: Make exception for Fuya Gold Pig and somehow need to know if it is Fuya Gold Pig???
+            {
                 return true;
             }
 

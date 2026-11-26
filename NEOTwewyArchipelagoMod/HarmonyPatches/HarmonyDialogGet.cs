@@ -94,7 +94,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 //MelonLogger.Msg($"Changing text for {currentItem.name}"); 
                 __instance.SetMainText(currentItem.name);
-                __instance.SetSubText($"A pin reminiscent of {currentItem.player}'s {currentItem.itemGame}.");
+                __instance.SetSubText(currentItem.description);
 
                 //Special behaviour for ArchipelagoItems from our game!
 
@@ -107,31 +107,6 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         oldImage = __instance.mBadge.mBadgeImage;
                     }
                     IconReplacement.SetCustomSprite(currentItem, oldImage, image => SetImage(__instance, image));
-
-                    //ItemType special SubText Handling?
-                    if (currentItem.itemType == ItemType.AllItems)
-                    {
-                        AllItems allItem = MasterDataBase<AllItems>.Get((int)currentItem.id);
-                        __instance.SetSubText(TextManager.GetText(allItem.Info));
-
-                    }
-                    else if (currentItem.itemType == ItemType.SocialNode)
-                    { 
-                        SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)currentItem.id);
-                        __instance.SetSubText($"Unlocks their respective node in the Social Network.");
-                    }
-                    else if (currentItem.itemType == ItemType.VIP)
-                    {
-                        __instance.SetSubText($"Increases VIP level for this brand by 1.");
-                    }
-                    else if (currentItem.itemType == ItemType.Skill)
-                    {
-                        Skill skill = MasterDataBase<Skill>.Get((int)currentItem.id);
-                        __instance.SetSubText($"{TextManager.GetText(skill.Info)}");
-                    } else if (currentItem.itemType == ItemType.Keyword)
-                    {
-                        __instance.SetSubText($"A keyword used for imprinting.");
-                    }
                 }
 
             }

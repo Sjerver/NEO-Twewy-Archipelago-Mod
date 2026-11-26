@@ -164,32 +164,11 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         //MelonLogger.Error("mValuablesDescription null");
                         return;
                     }
+                    
 
                     //MelonLogger.Msg($"ShopDescriptionControllerPatch: Found Archipelago item {archiItem.name} with {info.MasterBadge.ItemName} for ShopGoods {mMasterShopGoods.mId}");
                     __instance.mValuablesDescription.mItemNameText.text = $"{archiItem.name}";
-                    __instance.mValuablesDescription.mFlavorText.text = $"A pin reminiscent of {archiItem.player}'s {archiItem.itemGame}.";
-                    if(archiItem.IsProgression())
-                    {
-                        __instance.mValuablesDescription.mFlavorText.text += "\nIt seems important.";
-                    }
-                    //TODO: Can we consolidate this with the descriptions in HarmonyDialogGet?
-                    if(archiItem.itemType == ItemType.SocialNode) {
-                        __instance.mValuablesDescription.mFlavorText.text = $"Unlocks their respective node in the Social Network.";
-                    } else if(archiItem.itemType == ItemType.VIP)
-                    {
-                        __instance.mValuablesDescription.mFlavorText.text = $"Increases VIP level for this brand by 1.";
-                    } else if(archiItem.itemType == ItemType.AllItems && archiItem.id == NEOTwewyDataManager.DIVE_FP_ID)
-                    {
-                        __instance.mValuablesDescription.mFlavorText.text = $"Friendship points can be used to unlock skills in the Social Network.";
-                    } else if (archiItem.itemType == ItemType.Skill)
-                    { //TODO: Up an Over not working?
-                        Skill skill = MasterDataBase<Skill>.Get((int)archiItem.id);
-                        __instance.mValuablesDescription.mFlavorText.text = $"{TextManager.GetText(skill.Info)}";
-                    }
-                    else if (archiItem.itemType == ItemType.Keyword)
-                    {
-                        __instance.mValuablesDescription.mFlavorText.text = $"A keyword used for imprinting.";
-                    }
+                    __instance.mValuablesDescription.mFlavorText.text = archiItem.description;
 
                     IconReplacement.SetCustomSprite(archiItem, __instance.mValuablesDescription.mItemImage, (image) => SetImage(__instance, image));
                 }

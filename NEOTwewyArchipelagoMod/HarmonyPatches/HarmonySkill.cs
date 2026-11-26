@@ -234,6 +234,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 {
                     archipelagoLocationID.CreateHint();
                 }
+                __instance.SetText("SkillName", item.name);
+                __instance.SetText("SkillDetails", item.description);
 
                 if (item.itemType == ItemType.Skill)
                 {
@@ -245,30 +247,10 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                             if (shop.Skill == (Skill.ELabel)skill.Id)
                             {
                                 __instance.SetText("SkillName", $"{TextManager.GetText(skill.Name)} ({TextManager.GetText(shop.Name)})");
-                                __instance.SetText("SkillDetails", TextManager.GetText(rewardSkill.Info));
                                 break;
                             }
                         }
-                    } else
-                    {
-                        __instance.SetText("SkillName", item.name);
-                        __instance.SetText("SkillDetails", TextManager.GetText(rewardSkill.Info));
-                    }
-                } else if(!item.IsItemFromOurSlot())
-                {
-                    if(item.IsProgression())
-                    {
-                        __instance.SetText("SkillDetails", $"'{item.name}' from {item.player}'s {item.itemGame} (Important)");
-                    } else
-                    {
-                        __instance.SetText("SkillDetails", $"'{item.name}' from {item.player}'s {item.itemGame}");
-                    }
-                        __instance.SetText("SkillName", "Item");
-                    
-                } else
-                { //Bon Appetit Disctinctions
-                    __instance.SetText("SkillName", "Item");
-                    __instance.SetText("SkillDetails", item.name);
+                    } 
                 }
             }
 
