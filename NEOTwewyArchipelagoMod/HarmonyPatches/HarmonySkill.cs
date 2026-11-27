@@ -260,6 +260,11 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("SequenceRewardItemGet")]
         public static void PreSequenceRewardItemGetl(UISphere __instance)
         {
+            if (!__instance.Sequence.IsFirst())
+            {
+                return;
+            }
+            
             UISphere.CharaInfo selectedCharacter = __instance.mSelectPanel.Chara;
             SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)selectedCharacter.ID);
             Skill skill = MasterDataBase<Skill>.Get((int)skillTree.Skill);
@@ -270,6 +275,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             if (archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) {
                 if(item.itemType == ItemType.OtherGame || item.count > 0)
                 {
+                    //MelonLogger.Msg($"SequenceRewardItemGet {item}");
                     PatchDialogGetUI.currentItem = item;
                 } 
             }
