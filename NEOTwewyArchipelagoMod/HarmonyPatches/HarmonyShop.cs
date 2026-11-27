@@ -168,7 +168,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
                     //MelonLogger.Msg($"ShopDescriptionControllerPatch: Found Archipelago item {archiItem.name} with {info.MasterBadge.ItemName} for ShopGoods {mMasterShopGoods.mId}");
                     __instance.mValuablesDescription.mItemNameText.text = $"{archiItem.name}";
-                    __instance.mValuablesDescription.mFlavorText.text = archiItem.description;
+                    __instance.mValuablesDescription.SetFlavorText(archiItem.description);
 
                     IconReplacement.SetCustomSprite(archiItem, __instance.mValuablesDescription.mItemImage, (image) => SetImage(__instance, image));
                 }

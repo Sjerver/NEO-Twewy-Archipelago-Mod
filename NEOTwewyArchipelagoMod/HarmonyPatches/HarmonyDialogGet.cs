@@ -29,6 +29,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("OpenItemGetDialog")]
         public static void PreItemGetDialog(AllItems.ELabel itemID, ref int num, Il2CppSystem.Action onUIEndEvent, Il2CppSystem.Action<DialogGetUI> onEnded)
         {
+            //MelonLogger.Msg($"OpenItemGetDialog {currentItem}");
             if (num < 0) //&& (long)itemID == Core.ARCHIPELAGO_ITEM_ID
             {
                 //MelonLogger.Msg($"Received location {-(num)} as Archipelago Item dialogue");  

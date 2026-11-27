@@ -2,6 +2,9 @@
 using Archipelago.MultiClient.Net.Models;
 using Il2Cpp;
 using Il2CppMaster;
+using Il2CppUI;
+using Il2CppUI.Utility;
+using MelonLoader;
 using Newtonsoft.Json;
 using static MelonLoader.MelonLogger;
 
@@ -154,6 +157,7 @@ namespace NEOTwewyArchipelagoMod
         private void InitializeDescription()
         {
             description = $"A pin reminiscent of {player}'s {itemGame}.";
+
             if (IsProgression())
             {
                 description += "\nIt seems important.";
@@ -164,7 +168,20 @@ namespace NEOTwewyArchipelagoMod
             {
                 AllItems allItem = MasterDataBase<AllItems>.Get((int)id);
                 description = TextManager.GetText(allItem.Info);
+                if(allItem.ItemType == ItemConst.EItemType.Book)
+                {
+                    Book book = UIUtility.GetBook(allItem);
+                    if(!book.IsSecretReport() && book.mText.Length > 0)
+                    {
+                        description = TextManager.GetText(book.mText[0]);
+                    }
+                    //TODO: Look at shop description to get book descripition
+                }
 
+            }
+            else if (itemType == ItemType.AllItems && id == NEOTwewyDataManager.DIVE_FP_ID)
+            {
+                description = $"Friendship points can be used to unlock skills in the Social Network.";
             }
             else if (itemType == ItemType.SocialNode)
             {
@@ -174,14 +191,16 @@ namespace NEOTwewyArchipelagoMod
             {
                 description = $"Increases VIP level for this brand by 1.";
             }
-            else if (itemType == ItemType.AllItems && id == NEOTwewyDataManager.DIVE_FP_ID)
-            {
-                description = $"Friendship points can be used to unlock skills in the Social Network.";
-            }
             else if (itemType == ItemType.Skill)
-            { //TODO: Up an Over not working?
+            {
                 Skill skill = MasterDataBase<Skill>.Get((int)id);
                 description = $"{TextManager.GetText(skill.Info)}";
+                MelonLogger.Msg($"Skill description{description}\n{skill.Name}");
+                if (description.Contains("PF_SKL_Info"))
+                {//Replace with PC text!
+                    description = description.Split("<")[1].Split(">")[0];
+                    description = TextManager.GetText("PF_PC_" + description.Split("PF_")[1]);;
+                }
             }
             else if (itemType == ItemType.Keyword)
             {
@@ -189,6 +208,8 @@ namespace NEOTwewyArchipelagoMod
             }
 
             
+
+
         }
     }
 
