@@ -16,14 +16,6 @@ namespace NEOTwewyArchipelagoMod
     public static class NEOTwewyDataManager
     {
         private static string SHOP_NODE_PATH = "Mods/NeoTwewyArchipelago/Data/shop_social_nodes.json";
-        
-
-        /// <summary>
-        /// List of items that need to be represented as archipelago items in shops
-        /// </summary>
-        public static List<long> NON_SHOP_ITEMS = new List<long>([
-            30000, //FP_ITEM_ID
-            ]);
 
         public static List<long> LIMITED_MATERIAL = new List<long>([
             5107,    //Axion

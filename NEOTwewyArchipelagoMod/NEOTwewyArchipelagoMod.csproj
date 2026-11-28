@@ -300,7 +300,6 @@
 		<Compile Include="HarmonyPatches\HarmonyScenarioRewards.cs" />
 		<Compile Include="HarmonyPatches\HarmonyJsonData.cs" />
 		<Compile Include="ModSave.cs" />
-		<Compile Include="MyObjectClasses.cs" />
 		<Compile Include="HarmonyPatches\HarmonyGeneric.cs" />
 		<Compile Include="Core.cs" />
 		<Compile Include="NEOTwewyData.cs" />

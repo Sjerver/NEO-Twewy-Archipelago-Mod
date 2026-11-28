@@ -1,4 +1,5 @@
 ﻿using Archipelago.MultiClient.Net.Enums;
+using Archipelago.MultiClient.Net.Models;
 using HarmonyLib;
 using Il2Cpp;
 using Il2CppHnLib;
@@ -14,6 +15,7 @@ using Il2CppUI.Shop;
 using Il2CppUI.Utility;
 using JetBrains.Annotations;
 using MelonLoader;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +23,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
+using static Il2Cpp.SaveDataBadge;
 using static Il2Cpp.SaveDataShop;
 using static Il2CppTMPro.SpriteAssetUtilities.TexturePacker;
 using static MelonLoader.MelonLogger;
@@ -32,7 +35,6 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     {
 
         public static ShopScrollController ShopScrollControllerInstance { get; private set; }
-        
 
         [HarmonyPrefix]
         [HarmonyPatch("CreateUIInfoData")]
@@ -45,7 +47,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
         [HarmonyPrefix]
         [HarmonyPatch("Purchace")]
-        public static void Purchase(ShopScrollController __instance, int purchaseCount)
+        public static void PrePurchase(ShopScrollController __instance, int purchaseCount)
         {
             //!Core.save.getCheckedLocations().Contains((long)__0)
             ShopItemUIInfo shopInfo = __instance.GetSelectUIInfo<ShopItemUIInfo>();
@@ -56,15 +58,35 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             Core.save.enqueueLocation(archiLocation);
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch("Exchanges")]
+        public static void PreExchanges(ShopScrollController __instance, int exchangesCount)
+        {
+            //!Core.save.getCheckedLocations().Contains((long)__0)
+            ShopItemUIInfo shopInfo = __instance.GetSelectUIInfo<ShopItemUIInfo>();
+            //if (Core.DEBUG) { MelonLogger.Msg($"ShopGoods ID: {shopInfo.mMasterShopGoods.mId} with {shopInfo.mMasterShopGoods.mItem}"); }
 
+            GameLocationID gamelocationID = new GameLocationID(shopInfo.mMasterShopGoods.mId);
+            ArchipelagoLocationID archiLocation = gamelocationID.ToArchipelagoLocation(LocationType.ShopGood);
+            Core.save.enqueueLocation(archiLocation);
+
+            SaveDataBadgeRemovalPatch.noLossMode = true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch("Exchanges")]
+        public static void PostExchanges(ShopScrollController __instance, int exchangesCount)
+        {
+            SaveDataBadgeRemovalPatch.noLossMode = false;
+        }
     }
 
     [HarmonyPatch(typeof(ShopItemUIInfo))]
     public static class ShopItemUIInfoPatch
     {
         [HarmonyPostfix]
-        [HarmonyPatch("UpdateParam")]
-        public static void MoneyPinShop(ShopItemUIInfo __instance)
+        [HarmonyPatch("UpdateParam")] //Modify whether an item is "sold out"
+        public static void SoldOut(ShopItemUIInfo __instance)
         {
             GameLocationID gamelocationID = new GameLocationID(__instance.mMasterShopGoods.mId);
             ArchipelagoLocationID archiLocation = gamelocationID.ToArchipelagoLocation(LocationType.ShopGood);
@@ -72,13 +94,23 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 return;
             }
-            int timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsPurchases((ShopGoods.ELabel)__instance.mMasterShopGoods.mId);
+            int timesBoughtGood;
+            if (__instance.mMasterShopGoods.Exchange != GoodsExchange.ELabel.Invalid)
+            {
+                timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsExchanges((ShopGoods.ELabel)__instance.mMasterShopGoods.mId);
+            } else
+            {
+                timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsPurchases((ShopGoods.ELabel)__instance.mMasterShopGoods.mId);
+            }
             int itemCountNow = __instance.mMasterShopGoods.GetItemCountNow();
             __instance.IsSoldOut = timesBoughtGood >= itemCountNow;
             //__instance.IsSoldOut = Core.save.IsLocationChecked(archiLocation);
            
         }
     }
+    //----------------------------------------------------------------------------------------------------------------
+    //Dialog Amount Handling!
+    //---------------------------------------------------------------------------------------------------------------
 
     [HarmonyPatch(typeof(ShopBuySaleDialog))]
     public static class ShopBuySaleDialogPatch
@@ -87,26 +119,59 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("Initialize")]
         public static void Initialize(ShopBuySaleDialog __instance, int price,ref int maxCount, bool isSale)
         {
-            if (ShopDescriptionControllerPatch.CurrentShopGoods != null && maxCount == 0)
+            if (ShopDescriptionControllerPatch.CurrentShopGoods != null && !isSale)
             {//Do we have a current shop good saved and is the maxCount 0
-                Badge badge = MasterDataBase<Badge>.Get((int)UIUtility.GetBadgeLabel(MasterDataBase<AllItems>.Get((int)ShopDescriptionControllerPatch.CurrentShopGoods.Item)));
-                if (badge.mBadgeCategory == ItemConst.EBadgeCategoryType.Money)
-                {//Overwrite behaviour and set maxCount based on items bought instead of difference between shop good and inventory
-                    int timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsPurchases((ShopGoods.ELabel)ShopDescriptionControllerPatch.CurrentShopGoods.Id);
-                    int itemCountNow = ShopDescriptionControllerPatch.CurrentShopGoods.GetItemCountNow();
-                    //MelonLogger.Msg($"ShopBuySaleDialog Initialize for Money Pin {badge.ItemName} timesBoughtGood={timesBoughtGood} itemCountNow={itemCountNow} ogMaxCount = {maxCount} new {Math.Max(0, itemCountNow - timesBoughtGood)}");
-                    maxCount = Math.Max(0, itemCountNow -timesBoughtGood);
-                }
+                //MelonLogger.Msg($"Purchase Mode {maxCount}");
+                int timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsExchanges((ShopGoods.ELabel)ShopDescriptionControllerPatch.CurrentShopGoods.Id);
+                int itemCountNow = ShopDescriptionControllerPatch.CurrentShopGoods.GetItemCountNow();
+                maxCount = Math.Max(0, itemCountNow - timesBoughtGood);
 
+            } else if (ShopDescriptionControllerPatch.CurrentItemInfo != null)
+            {//How many can we sell if the item is an exchange item?
+                //MelonLogger.Msg($"SellMode {maxCount} {ShopDescriptionControllerPatch.CurrentItemInfo.GetItemNameText()}");
+                int itemId = (int)ShopDescriptionControllerPatch.CurrentItemInfo.AllItems.Id;
+                if (ExchangeDataManager.TryGetExchangeItemMinimalCount(itemId, out int count))
+                { //Only badges ever needed for Exchange input
+                    SaveDataBadge saveData = SaveLoadController.Get<SaveDataBadge>();
+                    AllItems allitem = ShopDescriptionControllerPatch.CurrentItemInfo.AllItems;
+                    //MelonLogger.Msg($"{saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id]} - {count}");
+                    maxCount =Math.Max(0, saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id]- count);
+                }
+                
             }
+            //MelonLogger.Msg($"New Count {maxCount}");
             //MelonLogger.Msg($"ShopBuySaleDialog Initialize price={price} max={maxCount} sale={isSale}");
         }
     }
+
+    [HarmonyPatch(typeof(ShopTradeDialog))]
+    public static class ShopTradeDialogPatch
+    {
+        [HarmonyPrefix]
+        [HarmonyPatch("Initialize")]
+        public static void Initialize(ShopTradeDialog __instance, GoodsExchange GoodsExchange,ref int maxCount)
+        {
+            //MelonLogger.Msg($"Trade Mode {maxCount}");
+            if (ShopDescriptionControllerPatch.CurrentShopGoods != null)
+            {//Do we have a current shop good saved and is the maxCount 0
+                int timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsExchanges((ShopGoods.ELabel)ShopDescriptionControllerPatch.CurrentShopGoods.Id);
+                int itemCountNow = ShopDescriptionControllerPatch.CurrentShopGoods.GetItemCountNow();
+                //MelonLogger.Msg($" {itemCountNow} - {timesBoughtGood}");
+                maxCount = Math.Max(0, itemCountNow - timesBoughtGood);
+            }
+            //MelonLogger.Msg($"New max={maxCount}");
+        }
+    }
+
+    //----------------------------------------------------------------------------------------------------------------
+    //Description Controller
+    //---------------------------------------------------------------------------------------------------------------
 
     [HarmonyPatch(typeof(ShopDescriptionController))]
     public static class ShopDescriptionControllerPatch
     {
         public static ShopGoods CurrentShopGoods { get; set; }
+        public static ItemUIInfo CurrentItemInfo { get; set; }
 
         [HarmonyPostfix]
         [HarmonyPatch("UpdateParam")]
@@ -114,19 +179,24 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         {
             // Should not trigger while we are trying to sell
             ShopScrollController scrollController = __instance.GetComponentInParent<ShopScrollController>();
-            if (scrollController != null && scrollController.IsSellMode)
-            {
-                return;
-            }
-
-            if (shopSelectObject == null)
+            if (scrollController == null || shopSelectObject == null)
             {
                 //MelonLogger.Error("shopSelectObject null");
                 return;
             }
-            
+
+            if (scrollController.IsSellMode)
+            {
+                CurrentItemInfo = info;
+                CurrentShopGoods = null;
+                return;
+            } else
+            {
+                CurrentItemInfo = null;
+            }
+
             CurrentShopGoods = shopSelectObject.MasterShopGoods;
-            
+
             if (CurrentShopGoods == null)
             {
                 //MelonLogger.Error("MasterShopGoods null");
@@ -199,6 +269,133 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 //var image = __instance.mBadgeImage;
                 //image.sprite = sprite;
                 __instance.mBadgeImage = image;
+            }
+        }
+    }
+
+    //----------------------------------------------------------------------------------------------------------------
+    //SaveDataBadge RemovlaPrevention Patch
+    //---------------------------------------------------------------------------------------------------------------
+
+    [HarmonyPatch(typeof(SaveDataBadge))]
+    public static class SaveDataBadgeRemovalPatch
+    {
+        public static bool noLossMode = false;
+
+        [HarmonyPrefix]
+        [HarmonyPatch("RemoveMyBadge")]
+        public static bool PreRemoveMyBadge(SaveDataBadge __instance, int index)
+        {
+            //Set by Exchanges
+            if (noLossMode) { return false; }
+
+            //Check if the badge is one needed for exchanges!
+            SaveDataBadge.IMyBadge myBadge = __instance.GetMyBadge(index);
+            Badge badge = MasterDataBase<Badge>.Get((int)myBadge.Id);
+            //MelonLogger.Msg(__instance.mBadgeKindCountList[(int)myBadge.Id]);
+            if (ExchangeDataManager.TryGetExchangeItemMinimalCount((int)badge.ItemId,out int count))
+            { //Do we have more than we will ever need, if yes those can vanish!
+                return __instance.mBadgeKindCountList[(int)myBadge.Id] > count;
+            }
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch("EvolveMyBadge")]
+        public static void PreEvolve(SaveDataBadge __instance, SaveDataBadge.IMyBadge badge, Badge.ELabel newBadge)
+        {
+            //MelonLogger.Msg($"Evolve {badge.Id} into {newBadge}");
+            Badge badgeObject = MasterDataBase<Badge>.Get((int)badge.Id);
+            if (ExchangeDataManager.TryGetExchangeItemMinimalCount((int)badgeObject.ItemId, out int count))
+            {
+                if(__instance.mBadgeKindCountList[(int)badgeObject.Id] <= count)
+                {
+                    __instance.AddMyBadge(badge.Id, isNew: badge.IsNew);
+                }
+            }
+        }
+    }
+
+    //----------------------------------------------------------------------------------------------------------------
+    //Exchange Data from JSON
+    //---------------------------------------------------------------------------------------------------------------
+
+    public static class ExchangeDataManager
+    {
+        private static string INPUT_PATH = "Mods/NeoTwewyArchipelago/Data/exchange_input.json";
+        private static string MULTIPLIER_PATH = "Mods/NeoTwewyArchipelago/Data/exchange_multipliers.json";
+
+        private static bool __init = false;
+
+        //List of item ids that follow special removal rules
+        private static Dictionary<int, int> EXCHANGE_MATERIAL_IDS = new() { };
+        private static Dictionary<int,int> EXCHANGE_MULTIPLIERS = new() { };
+
+        public static bool TryGetExchangeItemMinimalCount(int id, out int count)
+        {
+            return EXCHANGE_MATERIAL_IDS.TryGetValue(id, out count);
+        }
+
+        public static int GetExchangeMultiplier(int index)
+        {
+            if(EXCHANGE_MULTIPLIERS.TryGetValue(index, out var multiplier))
+            {
+                return multiplier;
+            }
+            return 1;
+        }
+
+        public static void Initialize()
+        {
+            if (!__init)
+            {
+                if (File.Exists(INPUT_PATH))
+                {
+                    string json = File.ReadAllText(INPUT_PATH);
+                    try
+                    {
+                        Dictionary<string, int> materials = JsonConvert.DeserializeObject<Dictionary<string, int>>(json);
+                        foreach(KeyValuePair<string, int> pair in materials)
+                        {
+                            if(pair.Value > 0)
+                            {
+                                EXCHANGE_MATERIAL_IDS.Add(NEOTwewyDataManager.item_data[pair.Key].id, pair.Value);
+                            } 
+                        }
+                        
+                    }
+                    catch (Exception e)
+                    {
+                        MelonLogger.Error(e);
+                        MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {INPUT_PATH}, please make sure you installed the mod correctly!");
+                        return;
+                    }
+                }
+                else
+                {
+                    MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {INPUT_PATH}, please make sure you installed the mod correctly!");
+                }
+
+                if (File.Exists(MULTIPLIER_PATH))
+                {
+                    string json = File.ReadAllText(MULTIPLIER_PATH);
+                    try
+                    {
+                        EXCHANGE_MULTIPLIERS = JsonConvert.DeserializeObject<Dictionary<int, int>>(json);
+                    }
+                    catch (Exception e)
+                    {
+                        MelonLogger.Error(e);
+                        MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {MULTIPLIER_PATH}, please make sure you installed the mod correctly!");
+                        return;
+                    }
+                }
+                else
+                {
+                    MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {MULTIPLIER_PATH}, please make sure you installed the mod correctly!");
+                }
+
+                __init = true;
             }
         }
     }

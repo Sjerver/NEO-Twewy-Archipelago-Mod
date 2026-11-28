@@ -89,6 +89,7 @@ namespace NEOTwewyArchipelagoMod
             Config.Load(); //Load config with hostname, port, slotname, and password
             NEOTwewyDataManager.Initialize(); //Load data from external jsons
             ImprintDataManager.Initialize();
+            ExchangeDataManager.Initialize();
 
             if (!client.AttemptConnectionSync())
             {
@@ -345,8 +346,9 @@ namespace NEOTwewyArchipelagoMod
                     {//If the location is a shop location
                      //int goodID = (int)archiItem.locationID - (int)NEOConstants.shopLocationIDModifier;
                      //int purchaseCount = SaveLoadController.Get<SaveDataShop>().GetShopGoodsPurchases((ShopGoods.ELabel)goodID);
-
-                        if ((!NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) && !(archiItem.count > 1) && archiItem.itemType == ItemType.AllItems))
+                        ShopGoods shopGoods = MasterDataBase<ShopGoods>.Get((int)gLocationID.Value);
+                        //MelonLogger.Msg($"Item {archiItem.name} Exchange {shopGoods.Exchange} NaturalShop? {archiItem.WorksNaturallyInShop()} NaturalExchange {archiItem.WorksNaturallyInShopExchange()}");
+                        if ((shopGoods.Exchange == GoodsExchange.ELabel.Invalid && archiItem.WorksNaturallyInShop()) || archiItem.WorksNaturallyInShopExchange())
                         {
                             //MelonLogger.Msg($"{archiItem.locationName} with {archiItem.name} is not in NON_SHOP_ITEMS or a AllItem");
                             //Don't give the item if the shop can give you the item normally and the location has been checked

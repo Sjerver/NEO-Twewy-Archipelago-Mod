@@ -205,10 +205,29 @@ namespace NEOTwewyArchipelagoMod
             {
                 description = $"A keyword used for imprinting.";
             }
+        }
 
-            
+        public bool WorksNaturallyInShop()
+        {
+            List<long> NON_SHOP_ITEMS = new List<long> {
+                30000, //FP_ITEM_ID
+            };
+            return !(NON_SHOP_ITEMS.Contains(id) || count > 1 || itemType != ItemType.AllItems);
+        }
 
-
+        public bool WorksNaturallyInShopExchange()
+        {
+            bool worksInShop = WorksNaturallyInShop();
+            bool exchangeCondition = false;
+            if (itemType == ItemType.AllItems)
+            {
+                AllItems allItems = MasterDataBase<AllItems>.Get((int)id);
+                if(allItems.ItemType == ItemConst.EItemType.Badge || allItems.ItemType == ItemConst.EItemType.Costume)
+                {
+                    exchangeCondition = true;
+                }
+            }
+            return worksInShop && exchangeCondition;
         }
     }
 

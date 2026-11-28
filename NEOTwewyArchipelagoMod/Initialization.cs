@@ -97,13 +97,23 @@ namespace NEOTwewyArchipelagoMod
                 if (Core.save.TryGetArchipelagoItem(gameLocationID.ToArchipelagoLocation(LocationType.ShopGood), out ArchipelagoItem archiItem))
                 {//If the shop good is an location
                     //if (Core.DEBUG) { MelonLogger.Msg($"At {archiItem.locationName} replaced {good.mItem} with {archiItem.name} "); }
-                    if (NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) || archiItem.count > 1 || archiItem.itemType != ItemType.AllItems)
-                    { //Certain items need to be handled via archipelago
-                        good.mItem = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
-                    }
-                    else
+                    if ((good.Exchange == GoodsExchange.ELabel.Invalid && archiItem.WorksNaturallyInShop()) || archiItem.WorksNaturallyInShopExchange())
                     {
                         good.mItem = (AllItems.ELabel)archiItem.id;
+                    }
+                    else
+                    {//Certain items need to be handled via archipelago
+                        good.mItem = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
+                        
+                    }
+
+                    if (good.Exchange != GoodsExchange.ELabel.Invalid)
+                    { //Multiply items needed for exchanges that you usually do multiple times
+                        var exchanges = MasterDataBase<GoodsExchange>.Array;
+                        for(int i = 0; i < exchanges[(int)good.Exchange].ItemCount.Length; i++)
+                        {
+                            exchanges[(int)good.Exchange].mItemCount[i] *= ExchangeDataManager.GetExchangeMultiplier((int)good.Exchange);
+                        }
                     }
 
                     AllItems itemObject = MasterDataBase<AllItems>.Get((int)good.mItem);
