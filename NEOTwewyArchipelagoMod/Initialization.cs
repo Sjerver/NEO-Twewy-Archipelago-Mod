@@ -97,7 +97,7 @@ namespace NEOTwewyArchipelagoMod
                 if (Core.save.TryGetArchipelagoItem(gameLocationID.ToArchipelagoLocation(LocationType.ShopGood), out ArchipelagoItem archiItem))
                 {//If the shop good is an location
                     //if (Core.DEBUG) { MelonLogger.Msg($"At {archiItem.locationName} replaced {good.mItem} with {archiItem.name} "); }
-                    if (NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) || archiItem.itemType != ItemType.AllItems)
+                    if (NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) || archiItem.count > 1 || archiItem.itemType != ItemType.AllItems)
                     { //Certain items need to be handled via archipelago
                         good.mItem = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
                     }
@@ -110,44 +110,7 @@ namespace NEOTwewyArchipelagoMod
                     //MelonLogger.Msg($"ItemObject {itemObject}");
                     ItemConst.EItemType itemType = itemObject.ItemType;
                     //MelonLogger.Msg($"itemType {itemType}");
-                    int[] itemCount;
-                    if (itemType == ItemConst.EItemType.Badge)
-                    { //Check if the item is a pin
-                        Badge badge = MasterDataBase<Badge>.Get((int)UIUtility.GetBadgeLabel(itemObject));
-                        //MelonLogger.Msg($"badge {badge}");
-                        if (badge.mPsychic == Psychic.EName.Invalid)
-                        {// Non combat Pin
-                            if (badge.mBadgeCategory == ItemConst.EBadgeCategoryType.Material)
-                            {
-                                //MaterialPins
-                                int consistentCount = (int)archiItem.count;
-                                itemCount = [consistentCount, consistentCount, consistentCount, consistentCount];
-                            }
-                            else
-                            {
-                                if (good.mItem == (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID)
-                                {//Archipelago Badge can be bought once per shop good
-                                    itemCount = [1, 1, 1, 1];
-                                }
-                                else
-                                {//Money Pins can only be bought once
-                                    itemCount = [1, 1, 1, 1];
-                                }
-                            }
-                        }
-                        else
-                        { //Normal Combat Pins
-                            itemCount = [1, 2, 3, 99];
-                        }
-                    }
-                    else if (itemType == ItemConst.EItemType.Costume)
-                    { //Threads
-                        itemCount = [1, 2, 2, 6];
-                    }
-                    else
-                    {  //Book/Music
-                        itemCount = [1, 1, 1, 1];
-                    }
+                    int[] itemCount = [1, 1, 1, 1];
                     good.mItemCount[0] = itemCount[0]; good.mItemCount[1] = itemCount[1]; good.mItemCount[2] = itemCount[2]; good.mItemCount[3] = itemCount[3];
                     //if (Core.DEBUG) { MelonLogger.Msg($"itemCount  = [{good.mItemCount[0]},{good.mItemCount[1]},{good.mItemCount[2]},{good.mItemCount[3]},"); }
                 }

@@ -175,7 +175,6 @@ namespace NEOTwewyArchipelagoMod
                     {
                         description = TextManager.GetText(book.mText[0]);
                     }
-                    //TODO: Look at shop description to get book descripition
                 }
 
             }
@@ -195,7 +194,7 @@ namespace NEOTwewyArchipelagoMod
             {
                 Skill skill = MasterDataBase<Skill>.Get((int)id);
                 description = $"{TextManager.GetText(skill.Info)}";
-                MelonLogger.Msg($"Skill description{description}\n{skill.Name}");
+                //MelonLogger.Msg($"Skill description{description}\n{skill.Name}");
                 if (description.Contains("PF_SKL_Info"))
                 {//Replace with PC text!
                     description = description.Split("<")[1].Split(">")[0];

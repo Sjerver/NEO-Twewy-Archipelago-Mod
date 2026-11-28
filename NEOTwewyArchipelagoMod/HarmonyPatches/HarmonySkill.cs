@@ -273,7 +273,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.Skill);
             SaveDataSkill saveData = SaveLoadController.Get<SaveDataSkill>();
             if (archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) {
-                if(item.itemType == ItemType.OtherGame || item.count > 0)
+                if(item.itemType == ItemType.OtherGame || item.count > 1)
                 {
                     //MelonLogger.Msg($"SequenceRewardItemGet {item}");
                     PatchDialogGetUI.currentItem = item;

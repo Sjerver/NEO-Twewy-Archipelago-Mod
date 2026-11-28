@@ -346,7 +346,7 @@ namespace NEOTwewyArchipelagoMod
                      //int goodID = (int)archiItem.locationID - (int)NEOConstants.shopLocationIDModifier;
                      //int purchaseCount = SaveLoadController.Get<SaveDataShop>().GetShopGoodsPurchases((ShopGoods.ELabel)goodID);
 
-                        if ((!NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) && archiItem.itemType == ItemType.AllItems))
+                        if ((!NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) && !(archiItem.count > 1) && archiItem.itemType == ItemType.AllItems))
                         {
                             //MelonLogger.Msg($"{archiItem.locationName} with {archiItem.name} is not in NON_SHOP_ITEMS or a AllItem");
                             //Don't give the item if the shop can give you the item normally and the location has been checked
