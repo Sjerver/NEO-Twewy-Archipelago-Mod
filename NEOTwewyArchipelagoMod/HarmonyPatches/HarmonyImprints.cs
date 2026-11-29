@@ -231,14 +231,15 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     readKeywords++;
                 }
             }
-
+            MelonLogger.Msg($"Result pre-change for {__instance.mSnsID}: {__result}");
             if (allKeywords > 0 && allKeywords > readKeywords)
             {
-                __result = SnsDataAccessor.SnsParam.ETextImportant.Important;//1
+                __result = SnsDataAccessor.SnsParam.ETextImportant.Important;
             } else if (allKeywords > 0 && allKeywords == readKeywords)
             {
                 __result = SnsDataAccessor.SnsParam.ETextImportant.Reading;
             }
+            MelonLogger.Msg($"Result post-change for {__instance.mSnsID}: {__result}");
         }
     }
 

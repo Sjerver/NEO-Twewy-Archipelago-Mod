@@ -281,7 +281,6 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     public static class SaveDataBadgeRemovalPatch
     {
         public static bool noLossMode = false;
-
         [HarmonyPrefix]
         [HarmonyPatch("RemoveMyBadge")]
         public static bool PreRemoveMyBadge(SaveDataBadge __instance, int index)
@@ -293,11 +292,13 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             SaveDataBadge.IMyBadge myBadge = __instance.GetMyBadge(index);
             Badge badge = MasterDataBase<Badge>.Get((int)myBadge.Id);
             //MelonLogger.Msg(__instance.mBadgeKindCountList[(int)myBadge.Id]);
+            bool moreThanOne = __instance.mBadgeKindCountList[(int)myBadge.Id] > 1;
+
             if (ExchangeDataManager.TryGetExchangeItemMinimalCount((int)badge.ItemId,out int count))
             { //Do we have more than we will ever need, if yes those can vanish!
-                return __instance.mBadgeKindCountList[(int)myBadge.Id] > count;
+                return __instance.mBadgeKindCountList[(int)myBadge.Id] > count && moreThanOne;
             }
-            return true;
+            return moreThanOne;
         }
 
         [HarmonyPostfix]
@@ -306,7 +307,11 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         {
             //MelonLogger.Msg($"Evolve {badge.Id} into {newBadge}");
             Badge badgeObject = MasterDataBase<Badge>.Get((int)badge.Id);
-            if (ExchangeDataManager.TryGetExchangeItemMinimalCount((int)badgeObject.ItemId, out int count))
+            if(__instance.mBadgeKindCountList[(int)badgeObject.Id] == 1)
+            {//Always add a new copy if it is the last one so we cannot lose access to any Pins
+                __instance.AddMyBadge(badge.Id, isNew: badge.IsNew);
+            }
+            else if (ExchangeDataManager.TryGetExchangeItemMinimalCount((int)badgeObject.ItemId, out int count))
             {
                 if(__instance.mBadgeKindCountList[(int)badgeObject.Id] <= count)
                 {
