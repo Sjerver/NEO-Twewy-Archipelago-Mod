@@ -58,7 +58,18 @@ namespace NEOTwewyArchipelagoMod
             double drop_multiplier = 1.0;
 
             double level_multiplier = 1.0;
-            //TODO: Level_multiplier skills from inventory check
+            SaveDataSkill saveDataSkill = SaveLoadController.Get<SaveDataSkill>();
+            NEOTwewyItemData plentifulPins = NEOTwewyDataManager.item_data["Plentiful Pins"];
+            if (saveDataSkill.GetIsSkillData(plentifulPins.id)){
+                level_multiplier += 0.1;
+            }
+            foreach(int id in plentifulPins.sameSkill)
+            {
+                if (saveDataSkill.GetIsSkillData(id))
+                {
+                    level_multiplier += 0.1;
+                }
+            }
 
 
             drop_multiplier = level_multiplier * NEOTwewyDataManager.EXPECTED_LEVEL_PER_REGION[Core.furthestDayReached];
@@ -66,11 +77,33 @@ namespace NEOTwewyArchipelagoMod
             //TODO: threads drop rate calc real [including "slot" check also needed in archipelago logic or at most chara check]
 
 
-            //Chain length TODO: Skill checks
+            //Chain length
             int chain_length = 1;
-            if (info.chainable && !info.blue_noise) //TODO: Missing Bossy Noise check
+            NEOTwewyItemData chainExtender = NEOTwewyDataManager.item_data["Chain Extender"];
+            NEOTwewyItemData bossyNoise = NEOTwewyDataManager.item_data["Bossy Noise"];
+            if (info.chainable && (!info.blue_noise || (info.blue_noise && saveDataSkill.GetIsSkillData(bossyNoise.id))))
             {//self.chainable and(not self.blue_noise or(self.blue_noise and inventory["Bossy Noise"] > 0)):
                 chain_length = 5;
+                bool atLeastOneExtension = false;
+                if (saveDataSkill.GetIsSkillData(chainExtender.id))
+                {
+                    atLeastOneExtension = true;
+                }
+                foreach (int id in chainExtender.sameSkill)
+                {
+                    if (saveDataSkill.GetIsSkillData(id))
+                    {
+                        atLeastOneExtension = true;
+                        break;
+                    }
+                }
+
+                if (atLeastOneExtension)
+                {
+                    //Since everything above a 10-chain is unrealistic in a lot of areas
+                    chain_length += 5;
+                }
+                    
             }
 
 
