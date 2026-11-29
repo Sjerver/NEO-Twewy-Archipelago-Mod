@@ -132,6 +132,7 @@ namespace NEOTwewyArchipelagoMod
                         int sizePercentage = (int)(modifier * 100);
                         currentMessage = $"<size={sizePercentage}%>{currentMessage}</size>";
                     }
+                    PatchThinkingBoardValueObject.EnqueueMessage(currentMessage);
                 }
             }
 

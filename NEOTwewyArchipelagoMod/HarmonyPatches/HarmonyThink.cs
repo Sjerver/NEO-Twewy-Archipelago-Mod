@@ -2,6 +2,7 @@
 using Il2Cpp;
 using Il2CppMaster;
 using Il2CppUI.Think;
+using MelonLoader;
 using System.Linq;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
@@ -53,6 +54,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     public static class PatchThinkingBoardValueObject
     {
         public static bool __thinking_initialized = false;
+        private static Queue<string> messages = new Queue<string>();
 
         public static Dictionary<int, string> first_boards = new Dictionary<int, string>
         {
@@ -60,6 +62,15 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             { 1002010, "message_log"},
 
         };
+
+        public static void EnqueueMessage(string msg)
+        {
+            if(messages.Count > 20)
+            {
+                messages.Dequeue();
+            }
+            messages.Enqueue(msg);
+        }
 
         [HarmonyPostfix]
         [HarmonyPatch("UpdateBoard")]
@@ -75,7 +86,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         //MelonLogger.Msg("Day 0 start board flag change");
                         boardData.mOpenScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
                         boardData.mCheckScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
-                        boardData.mGrayoutScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
+                        //boardData.mGrayoutScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
                     }
                 }
                 __thinking_initialized = true;
@@ -131,7 +142,16 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     }
                     __instance.mText.text = finalString;
                 }
-                
+                else if (messageType == "message_log")
+                {
+                    string finalString = "";
+                    foreach(string msg in messages)
+                    {
+                        finalString += msg + "------------------\n";
+                        finalString += msg + "\n"; 
+                    }
+                    __instance.mText.text = finalString;
+                }
             }
         }
     }
