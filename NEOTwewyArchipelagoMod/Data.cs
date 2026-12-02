@@ -1871,7 +1871,7 @@ namespace NEOTwewyArchipelagoMod
         //Player charactera and which custmo reward they should trigger upon joining
         public static readonly Dictionary<BattlePlayer.ELabel, GameLocationID> memberToRewardID = new()
         {
-            { BattlePlayer.ELabel.Minamimoto, new GameLocationID(110010) }
+            //{ BattlePlayer.ELabel.Minamimoto, new GameLocationID(110010) } //TODO: This is for later once we get Player Character Rando
         };
     }
 
