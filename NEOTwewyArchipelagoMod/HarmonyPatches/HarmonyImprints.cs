@@ -220,7 +220,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 ImprintKeyword.ELabel keywordLabel = __instance.GetKeyword((int)index);
                 if (keywordLabel == ImprintKeyword.ELabel.Invalid) { continue; }
-
+                //MelonLogger.Msg($"Keyword for {__instance.mSnsID}: {keywordLabel}");
                 allKeywords++;
                 GameLocationID gameLocationID = new GameLocationID((int)keywordLabel);
                 ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.ImprintKeyword);
@@ -231,15 +231,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     readKeywords++;
                 }
             }
-            MelonLogger.Msg($"Result pre-change for {__instance.mSnsID}: {__result}");
+            
             if (allKeywords > 0 && allKeywords > readKeywords)
             {
                 __result = SnsDataAccessor.SnsParam.ETextImportant.Important;
+                //MelonLogger.Msg($"Result post-change for {__instance.mSnsID}: {__result} => Important");
             } else if (allKeywords > 0 && allKeywords == readKeywords)
             {
                 __result = SnsDataAccessor.SnsParam.ETextImportant.Reading;
+                //MelonLogger.Msg($"Result post-change for {__instance.mSnsID}: {__result} => Reading");
             }
-            MelonLogger.Msg($"Result post-change for {__instance.mSnsID}: {__result}");
+            
         }
     }
 

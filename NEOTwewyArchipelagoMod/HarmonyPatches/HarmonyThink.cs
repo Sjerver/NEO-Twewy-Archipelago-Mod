@@ -147,7 +147,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     string finalString = "";
                     foreach(string msg in messages)
                     {
-                        finalString += msg + "------------------\n";
+                        finalString += "------------------\n";
                         finalString += msg + "\n"; 
                     }
                     __instance.mText.text = finalString;
