@@ -1045,7 +1045,21 @@ namespace NEOTwewyArchipelagoMod
 
 
        };
-//End of generated item dictionary
+        //End of generated item dictionary
+
+        private static Dictionary<ItemType, Dictionary<int, List<string>>> ID_TO_NAMES = item_data.GroupBy(x => x.Value.type).ToDictionary(group => group.Key, group => group.GroupBy(x => x.Value.id).ToDictionary(x => x.Key, x => x.Select(x => x.Key).ToList()));
+
+        public static bool TryGetName(int game_id, ItemType type, out string name)
+        {
+            if(ID_TO_NAMES[type].TryGetValue(game_id, out List<string> names))
+            {
+                name = names[0];
+                return true;
+            }
+            name = "";
+            return false;
+        }
+
 
         public static Dictionary<int, int> EXPECTED_LEVEL_PER_REGION = new(){
             { 0, 1 },

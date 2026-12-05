@@ -23,6 +23,9 @@ namespace NEOTwewyArchipelagoMod
         public static bool skill_hints = false;
         //Dictionary<ArchipelagoItemId, Tuple<<PlayerId, LocationId, SphereNumber>>> 
         public static Dictionary<long, Tuple<long, long, long>> secret_report_hints = new Dictionary<long, Tuple<long, long, long>>();
+        
+        //Dictionary<string ArchipelagoItemName,int Classification>
+        public static Dictionary<string, int> pin_classification = new Dictionary<string, int>();
 
         public static void UpdateOption(string key, object value)
         {
@@ -54,6 +57,10 @@ namespace NEOTwewyArchipelagoMod
                 );
                 var sortedDict = from entry in secret_report_hints orderby entry.Value.Item3 ascending select entry;
                 secret_report_hints = sortedDict.ToDictionary(pair => pair.Key, pair => pair.Value);
+            }
+            else if (key == "pin_classification")
+            {
+                typeof(ModOptions).GetField(key).SetValue(null, ((JObject)value).ToObject<Dictionary<string, int>>());
             }
             else {
                 MelonLogger.Error($"Option {key} cannot be converted");

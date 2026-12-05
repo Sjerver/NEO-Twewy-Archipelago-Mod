@@ -136,6 +136,20 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     AllItems allitem = ShopDescriptionControllerPatch.CurrentItemInfo.AllItems;
                     //MelonLogger.Msg($"{saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id]} - {count}");
                     maxCount =Math.Max(0, saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id]- count);
+                } else
+                { //How many can we sell if it is not an exchange item
+                    SaveDataBadge saveData = SaveLoadController.Get<SaveDataBadge>();
+                    AllItems allitem = ShopDescriptionControllerPatch.CurrentItemInfo.AllItems;
+                    Badge badge = ShopDescriptionControllerPatch.CurrentItemInfo.GetBadge();
+                    if (badge is not null)
+                    {
+                        bool gotName = NEOTwewyDataManager.TryGetName((int)badge.ItemId, ItemType.AllItems, out string name);
+                        if (ModOptions.pin_classification.TryGetValue(name, out int classification))
+                        {
+                            maxCount = Math.Max(0, saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id] - count);
+                        }
+                    }
+                    
                 }
                 
             }
@@ -292,13 +306,16 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             SaveDataBadge.IMyBadge myBadge = __instance.GetMyBadge(index);
             Badge badge = MasterDataBase<Badge>.Get((int)myBadge.Id);
             //MelonLogger.Msg(__instance.mBadgeKindCountList[(int)myBadge.Id]);
-            bool moreThanOne = __instance.mBadgeKindCountList[(int)myBadge.Id] > 1;
-
+            bool leaveAtLeastOneLeft = __instance.mBadgeKindCountList[(int)myBadge.Id] > 1;
+            bool gotName = NEOTwewyDataManager.TryGetName((int)badge.ItemId, ItemType.AllItems, out string name);
+            bool progressivePin = ModOptions.pin_classification.TryGetValue(name, out int classification);
             if (ExchangeDataManager.TryGetExchangeItemMinimalCount((int)badge.ItemId,out int count))
             { //Do we have more than we will ever need, if yes those can vanish!
-                return __instance.mBadgeKindCountList[(int)myBadge.Id] > count && moreThanOne;
+                return __instance.mBadgeKindCountList[(int)myBadge.Id] > count && leaveAtLeastOneLeft;
             }
-            return moreThanOne;
+            //MelonLogger.Msg($"Badge {name} with item {badge.ItemId} is  {progressivePin} and we have leaveAtLeastOneLeft {leaveAtLeastOneLeft} => {(!progressivePin || leaveAtLeastOneLeft)}");
+            //Non progressive we can lose, otherwise make sure we have at least one!
+            return !progressivePin || leaveAtLeastOneLeft;
         }
 
         [HarmonyPostfix]
