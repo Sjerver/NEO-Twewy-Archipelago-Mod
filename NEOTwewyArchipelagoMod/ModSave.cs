@@ -245,6 +245,10 @@ namespace NEOTwewyArchipelagoMod
                         archipelagoItemCheck = true;
                         break;
 
+                    case LocationType.Struggle:
+                        //Can display AllItems/ArchiItems naturally, everything else is handled by server
+                        break;
+
                     case LocationType.Vanilla:
                     case LocationType.ArchipelagoReceive:
                         break;

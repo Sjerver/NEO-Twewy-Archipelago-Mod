@@ -18,6 +18,7 @@ namespace NEOTwewyArchipelagoMod
         private static bool __shopGoodsInitialized = false;
         private static bool __pigInitialized = false;
         private static bool __snsPointsInitialized = false;
+        private static bool __struggleInitialized = false;
 
         public static bool isSynced() { return Core.syncState != SyncState.WrongSeed; }
 
@@ -27,6 +28,7 @@ namespace NEOTwewyArchipelagoMod
             InitializeShopGoods();
             InitializePigDrops();
             InitializeSNSPoints();
+            InitializeStruggle();
             IconReplacement.ExtractSprites();
         }
 
@@ -229,6 +231,48 @@ namespace NEOTwewyArchipelagoMod
                             skill.mShopReward = (AllItems.ELabel)item.id;
                         }
 
+                    }
+                }
+            }
+        }
+
+        public static void InitializeStruggle()
+        {
+            if (!__struggleInitialized && isSynced())
+            {
+                __struggleInitialized = true;
+                var struggles = MasterDataBase<StruggleRewards>.Array;
+                foreach (StruggleRewards struggle in struggles)
+                {
+                    var rewards = struggle.mReward1st;
+                    for (int i = 0; i < rewards.Length; i++)
+                    {
+                        //Change Points to be percentage of the original value
+                        double percentage = ModOptions.scramble_points / 100;
+                        struggle.mPoint[i] = (int)Math.Round(((double)struggle.mPoint[i] * percentage) /100d) * 100;
+                        
+                        if (Core.DEBUG) {
+                            MelonLogger.Msg($"Struggle {struggle.mId} reward {i} points changed to {struggle.mPoint[i]}");
+                            struggle.mPoint[i] = 1 * (4 - i); 
+                        }
+
+                        //Archipelago item initialization
+                        GameLocationID gameLocationID = new GameLocationID(struggle.mId * 10 + i);
+                        ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.Struggle);
+
+                        if(Core.save.TryGetArchipelagoItem(archipelagoLocationID, out ArchipelagoItem item))
+                        {
+                            if (item.itemType != ItemType.AllItems || item.id == NEOTwewyDataManager.DIVE_FP_ID)
+                            { //Does that cover FP?
+                                struggle.mReward1st[i] = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
+                                struggle.mReward1stCount[i] = 1;
+                            }
+                            else
+                            {
+                                struggle.mReward1st[i] = (AllItems.ELabel)item.id;
+                                struggle.mReward1stCount[i] = (int)item.count;
+                            }
+                        }
                     }
                 }
             }

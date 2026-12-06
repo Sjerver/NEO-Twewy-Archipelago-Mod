@@ -394,6 +394,14 @@ namespace NEOTwewyArchipelagoMod
                         }
 
                     }
+                    if(type == LocationType.Struggle)
+                    {
+                        if ((archiItem.itemType == ItemType.AllItems && archiItem.id != NEOTwewyDataManager.DIVE_FP_ID) || archiItem.itemType == ItemType.OtherGame)
+                        {//AllItems (Non-FP) and OtherGame can be gotten normally from struggle rewards
+                            //MelonLogger.Msg($"{archiItem.name} at {archiItem.locationName} has been gotten normally already");
+                            return;
+                        }
+                    }
                     //Keywords can never display anything so nothing needed here
                 }
 

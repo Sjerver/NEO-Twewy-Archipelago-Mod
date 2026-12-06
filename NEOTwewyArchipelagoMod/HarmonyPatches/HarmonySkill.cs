@@ -246,7 +246,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         {
                             if (shop.Skill == (Skill.ELabel)skill.Id)
                             {
-                                __instance.SetText("SkillName", $"{TextManager.GetText(skill.Name)} ({TextManager.GetText(shop.Name)})");
+                                __instance.SetText("SkillName", $"{TextManager.GetText(rewardSkill.Name)} ({TextManager.GetText(shop.Name)})");
                                 break;
                             }
                         }

@@ -899,7 +899,8 @@ namespace NEOTwewyArchipelagoMod
            {"2 FP", new NEOTwewyItemData(33004,30000,2)},
            {"3 FP", new NEOTwewyItemData(33005,30000,3)},
            {"4 FP", new NEOTwewyItemData(33006,30000,4)},
-           {"2 Axion", new NEOTwewyItemData(33007,5107,2)},
+           {"2x Axion", new NEOTwewyItemData(33007,5107,2)},
+           {"3x 10000 Yen", new NEOTwewyItemData(33008,5008,3)},
            {"SNS Node: Rindo Kanade", new NEOTwewyItemData(50000,0, type: ItemType.SocialNode)},
            {"SNS Node: Tosai 'Fret' Furesawa", new NEOTwewyItemData(50003,3, type: ItemType.SocialNode)},
            {"SNS Node: Nagi Usui", new NEOTwewyItemData(50004,4, type: ItemType.SocialNode)},
@@ -1045,7 +1046,7 @@ namespace NEOTwewyArchipelagoMod
 
 
        };
-        //End of generated item dictionary
+//End of generated item dictionary
 
         private static Dictionary<ItemType, Dictionary<int, List<string>>> ID_TO_NAMES = item_data.GroupBy(x => x.Value.type).ToDictionary(group => group.Key, group => group.GroupBy(x => x.Value.id).ToDictionary(x => x.Key, x => x.Select(x => x.Key).ToList()));
 

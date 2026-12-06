@@ -5,6 +5,7 @@ using Il2CppCysharp.Text;
 using Il2CppMaster;
 using Il2CppSystem;
 using Il2CppSystem.Linq;
+using Il2CppUI;
 using Il2CppUI.Utility;
 using MelonLoader;
 using System;
@@ -98,16 +99,22 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 __instance.SetSubText(currentItem.description);
 
                 //Special behaviour for ArchipelagoItems from our game!
-
                 if (currentItem.IsItemFromOurSlot())
                 {
-                    
                     Image oldImage = __instance.mItemImage;
                     if (__instance.mBadge)
                     {
                         oldImage = __instance.mBadge.mBadgeImage;
                     }
                     IconReplacement.SetCustomSprite(currentItem, oldImage, image => SetImage(__instance, image));
+                }
+
+                if (currentItem.IsOurLocation())
+                { //Com_Get is an image not a text so doesnt work sadly
+                    //__instance.SetText("Com_Get",item.locationName)
+                } else
+                {
+                    //__instance.SetText("Com_Get",$"From {item.player}")
                 }
 
             }

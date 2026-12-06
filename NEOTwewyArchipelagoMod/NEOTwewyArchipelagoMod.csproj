@@ -281,6 +281,7 @@
 		<Compile Include="HarmonyPatches\HarmonyDialogGet.cs" />
 		<Compile Include="HarmonyPatches\HarmonyImprints.cs" />
 		<Compile Include="HarmonyPatches\HarmonySkill.cs" />
+		<Compile Include="HarmonyPatches\HarmonyStruggle.cs" />
 		<Compile Include="HarmonyPatches\HarmonyVIP.cs" />
 		<Compile Include="HarmonyPatches\HarmonyThink.cs" />
 		<Compile Include="ModOptions.cs" />

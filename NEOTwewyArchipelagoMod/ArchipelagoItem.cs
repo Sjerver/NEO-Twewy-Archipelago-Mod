@@ -123,6 +123,10 @@ namespace NEOTwewyArchipelagoMod
             return $"{id}/{archipelagoID}: {name} Ct:{count} [{locationID} {locationName}] [{itemGame} {player}] {itemType}";
         }
 
+        public bool IsOurLocation()
+        {
+            return player == Config.Data.slotName && Core.save.TryGetArchipelagoItem(locationID, out ArchipelagoItem _);
+        }
 
         public bool IsItemFromOurSlot()
         {

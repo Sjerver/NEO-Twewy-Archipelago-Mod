@@ -27,6 +27,8 @@ namespace NEOTwewyArchipelagoMod
         //Dictionary<string ArchipelagoItemName,int Classification>
         public static Dictionary<string, int> pin_classification = new Dictionary<string, int>();
 
+        public static double scramble_points = 1.0;
+
         public static void UpdateOption(string key, object value)
         {
             string[] boolOptions = ["prevent_out_of_logic", "soundsurf", "sns", "shops", "shop_hints", "skill_hints" ];
@@ -38,7 +40,7 @@ namespace NEOTwewyArchipelagoMod
             {
                 typeof(ModOptions).GetField(key).SetValue(null, Convert.ToInt32(value));
             }
-            else if (key == "cutscene_skip_speed")
+            else if (key == "cutscene_skip_speed" || key == "scramble_points")
             {
                 typeof(ModOptions).GetField(key).SetValue(null, Convert.ToDouble(value));
             }

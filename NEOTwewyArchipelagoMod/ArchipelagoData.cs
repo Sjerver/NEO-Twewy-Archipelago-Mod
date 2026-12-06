@@ -26,6 +26,7 @@ namespace NEOTwewyArchipelagoMod
 
         public static long DLC_LOCATION_MODIFIER = 1_900_000;
         public static long SCENARIO_LOCATION_MODIFIER   = 1_000_000;
+        public static long STRUGGLE_LOCATION_MODIFIER = 800_000;
         public static long IMPRINT_KEYWORD_LOCATION_MODIFIER = 700_000;
         public static long SKILL_LOCATION_MODIFIER      = 600_000;
         public static long SOCIAL_NODE_LOCATION_MODIFIER = 500_000;
@@ -57,6 +58,10 @@ namespace NEOTwewyArchipelagoMod
             else if (id >= SCENARIO_LOCATION_MODIFIER)
             {
                 return LocationType.ScenarioReward;
+            }
+            else if(id >= STRUGGLE_LOCATION_MODIFIER)
+            {
+                return LocationType.Struggle;
             }
             else if (id >= IMPRINT_KEYWORD_LOCATION_MODIFIER)
             {
@@ -118,6 +123,9 @@ namespace NEOTwewyArchipelagoMod
                 case LocationType.ImprintKeyword:
                     //No game id to get
                     break;
+                case LocationType.Struggle:
+                    gameID = gameID - STRUGGLE_LOCATION_MODIFIER;
+                    break;
                 case LocationType.Skill:
                     gameID = gameID - SKILL_LOCATION_MODIFIER;
                     break;
@@ -164,6 +172,9 @@ namespace NEOTwewyArchipelagoMod
                     break;
                 case LocationType.ScenarioReward:
                     archiID = archiID + SCENARIO_LOCATION_MODIFIER;
+                    break;
+                case LocationType.Struggle:
+                    archiID = archiID + STRUGGLE_LOCATION_MODIFIER;
                     break;
                 case LocationType.ImprintKeyword:
                     if (ImprintDataManager.TryGetImprintLocationId(archiID, out archiID)) { } else
@@ -237,7 +248,8 @@ namespace NEOTwewyArchipelagoMod
         DLC,
         SocialNode,
         VIP,
-        ImprintKeyword
+        ImprintKeyword,
+        Struggle
     }
 
     [TypeConverter(typeof(GameLocationIDTypeConverter))]
