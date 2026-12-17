@@ -1,9 +1,13 @@
 ﻿using HarmonyLib;
 using Il2Cpp;
 using Il2CppMaster;
+using Il2CppSystem;
 using Il2CppUI.Think;
 using MelonLoader;
+using MelonLoader.TinyJSON;
 using System.Linq;
+using UnityEngine;
+using static Il2Cpp.TextConstants;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
 {
@@ -56,10 +60,32 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         public static bool __thinking_initialized = false;
         private static Queue<string> messages = new Queue<string>();
 
-        public static Dictionary<int, string> first_boards = new Dictionary<int, string>
+        public static Dictionary<int, string> day0_boards = new Dictionary<int, string>
         {
             { 1001010, "skills"},
             { 1002010, "message_log"},
+
+        };
+
+        public static Dictionary<string, EntranceHelpText> progression_help_addons = new Dictionary<string, EntranceHelpText>
+        {
+            //Ryoji Good Imprint
+            { "board_w1d5_T4_m2", new EntranceHelpText(HelpType.Entrance, "W1D5-Center I to W1D5-Spain I", "A combination of these [Keywords] should do the trick:")},
+            //Internet Buy Imprint
+            { "board_w1d5_T8_m1", new EntranceHelpText(HelpType.Entrance, "W1D5-TOWER to W1D5-Scramble", "A combination of these [Keywords] should do the trick:")},
+            //Ryoji Bad Imprint
+            { "board_w1d5_T17_m1", new EntranceHelpText(HelpType.Entrance, "W1D5-Replay to W1D5-Boss", "A combination of these [Keywords] should do the trick:")},
+            //Peroxidoll Staff Imprint
+            { "board_w1d5_T25_m1", new EntranceHelpText(HelpType.Imprint, "13:00 Staff", "A combination of these [Keywords] should do the trick:")},
+            //Buddy Rapids Imprint
+            { "board_w1d5_T29", new EntranceHelpText(HelpType.Imprint, "Imprint Buddy Rapids", "A combination of these [Keywords] should do the trick:")},
+            //Yuika Kaga Imprint
+            { "board_sub17_T30_m1", new EntranceHelpText(HelpType.Entrance, "W1D5-Scramble to W1D5-Fangirl", "A combination of these [Keywords] should do the trick:")},
+
+            //Midaregami
+            { "board_w1d2_T3_m1", new EntranceHelpText(HelpType.Entrance, "W1D2-104 to W1D2-Dogenzaka", "One of these items should help us progress:")},
+            //Joli becot thread
+            { "board_w1d3_T3", new EntranceHelpText(HelpType.Entrance, "W1D3-Scramble II to W1D3-Center", "It seems like you can hint for 'Joli Becot Thread' to figure out how to get them...")}
 
         };
 
@@ -81,7 +107,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 var thinkArray = MasterDataBase<BoardData>.Array;
                 foreach (BoardData boardData in thinkArray)
                 {
-                    if (first_boards.TryGetValue((int)boardData.Id, out string __))
+                    if (day0_boards.TryGetValue((int)boardData.Id, out string __))
                     {
                         //MelonLogger.Msg("Day 0 start board flag change");
                         boardData.mOpenScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
@@ -92,9 +118,13 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 __thinking_initialized = true;
             }
             
+            if(progression_help_addons.TryGetValue(__instance.mBoardData.mBoardtext, out EntranceHelpText progression))
+            {
+                __instance.mText.text += progression.GetMessage();
+            }
 
             //MelonLogger.Msg($"Thinking board updated: {__instance.mBoardData.Id} - {__instance.mText.text}");
-            if (first_boards.TryGetValue((int)__instance.mBoardData.Id, out string messageType))
+            if (day0_boards.TryGetValue((int)__instance.mBoardData.Id, out string messageType))
             {
                 //string finalString = "Unchecked locations: \n";
                 //List<ArchipelagoItem> missingLocations = Core.save.GetMissingLocations();
@@ -107,9 +137,10 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 if(messageType == "skills")
                 {
                     string finalString = "Obtained Skills: \n";
+                    SaveDataSkill saveData = SaveLoadController.Get<SaveDataSkill>();
                     foreach (Skill skill in MasterDataBase<Skill>.Array)
                     {
-                        SaveDataSkill saveData = SaveLoadController.Get<SaveDataSkill>();
+                        
                         if (saveData.GetIsSkill((Skill.ELabel)skill.Id))
                         {
                             if (skill.Name == "Sphere_Reward_Item")
@@ -140,6 +171,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         }
 
                     }
+
+                    finalString += "------------------\n";
+                    finalString += "Obtained Keywords: \n";
+                    SaveDataSns saveDataSns = SaveLoadController.Get<SaveDataSns>();
+                    foreach (Il2CppMaster.ImprintKeyword keyword in MasterDataBase<Il2CppMaster.ImprintKeyword>.Array)
+                    {
+                        if (saveDataSns.GetIsImprintKeyword((Il2CppMaster.ImprintKeyword.ELabel)keyword.Id))
+                        {
+                            finalString += $"- {TextManager.GetText(keyword.Keyword)} \n";
+                        }
+                    }
                     __instance.mText.text = finalString;
                 }
                 else if (messageType == "message_log")
@@ -154,5 +196,67 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 }
             }
         }
+    }
+
+    public class EntranceHelpText
+    {
+        private string preamble;
+        private string name;
+        public HelpType help_type;
+
+        public EntranceHelpText(HelpType help_type, string entrance_name, string preamble)
+        {
+            this.name = entrance_name;
+            this.preamble = preamble;
+            this.help_type = help_type;
+        }
+
+        public string GetMessage()
+        {
+            string currentMessage = "\n" + name + "\n";
+
+            switch (help_type)
+            {
+                case HelpType.Entrance:
+                    if (!NEOTwewyDataManager.ENTRANCES.ContainsKey(name))
+                    {
+                        return currentMessage;
+                    }
+                    //Check Entrance condition
+
+                    Entrance entrance = NEOTwewyDataManager.ENTRANCES[name];
+
+                    if (!entrance.Resolve())
+                    {
+                        return currentMessage;
+                    }
+
+                    Rule rule = entrance.rule;
+
+                    currentMessage += rule.GetResolutionString() + "\n";
+                    return currentMessage;
+                case HelpType.Imprint:
+                    if (!NEOTwewyDataManager.IMPRINT_RULES.ContainsKey(name))
+                    {
+                        return currentMessage;
+                    }
+                    rule = NEOTwewyDataManager.IMPRINT_RULES[name];
+
+                    currentMessage += rule.GetResolutionString() + "\n";
+                    return currentMessage;
+                default:
+                    MelonLogger.Error($"HelpType {help_type} currently not implemented ");
+                    break;
+
+            }
+            return currentMessage;
+        }
+    }
+
+    public enum HelpType
+    {
+        Entrance,
+        Location,
+        Imprint
     }
 }

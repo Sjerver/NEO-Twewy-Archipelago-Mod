@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -15,8 +16,6 @@ namespace NEOTwewyArchipelagoMod
 
     public static class NEOTwewyDataManager
     {
-        private static string SHOP_NODE_PATH = "Mods/NeoTwewyArchipelago/Data/shop_social_nodes.json";
-
         public static List<long> LIMITED_MATERIAL = new List<long>([
             5107,    //Axion
             5108,    //Dilaton
@@ -638,101 +637,6 @@ namespace NEOTwewyArchipelagoMod
            {"B.H.C.C Shoes", new NEOTwewyItemData(11506,11506)},
            {"B.H.C.C Side Gore Boots", new NEOTwewyItemData(11507,11507)},
            {"B.H.C.C Tote Bag", new NEOTwewyItemData(11508,11508)},
-           {"Iced Cold Brew", new NEOTwewyItemData(20000,20000)},
-           {"Iced Cafe au Lait", new NEOTwewyItemData(20001,20001)},
-           {"Ice Cream Float", new NEOTwewyItemData(20002,20002)},
-           {"Hachiko Blend", new NEOTwewyItemData(20003,20003)},
-           {"Cafe au Lait", new NEOTwewyItemData(20004,20004)},
-           {"Chocolate Chunk Scone", new NEOTwewyItemData(20005,20005)},
-           {"BLT Sandwich", new NEOTwewyItemData(20006,20006)},
-           {"SKO Sandwich", new NEOTwewyItemData(20007,20007)},
-           {"Chicken Soup Curry", new NEOTwewyItemData(20008,20008)},
-           {"Hero Hamburger", new NEOTwewyItemData(20100,20100)},
-           {"Cheesy Champion", new NEOTwewyItemData(20101,20101)},
-           {"Fearless Fishwich", new NEOTwewyItemData(20102,20102)},
-           {"Justice Burger", new NEOTwewyItemData(20103,20103)},
-           {"Freedom Fries", new NEOTwewyItemData(20104,20104)},
-           {"Superhero Soda", new NEOTwewyItemData(20105,20105)},
-           {"Justice Juice", new NEOTwewyItemData(20106,20106)},
-           {"Dandan Noodles", new NEOTwewyItemData(20200,20200)},
-           {"Sinful Noodles", new NEOTwewyItemData(20201,20201)},
-           {"Topsy-Turvy Noodles", new NEOTwewyItemData(20202,20202)},
-           {"Dark Dandan Noodles", new NEOTwewyItemData(20203,20203)},
-           {"Whole Hog BBQ", new NEOTwewyItemData(20300,20300)},
-           {"Rotisserie Chicken", new NEOTwewyItemData(20301,20301)},
-           {"Churrasco Skewer", new NEOTwewyItemData(20302,20302)},
-           {"Dry-Aged Beef Steak", new NEOTwewyItemData(20303,20303)},
-           {"Roasted Tuna Head", new NEOTwewyItemData(20304,20304)},
-           {"Grilled Alligator", new NEOTwewyItemData(20305,20305)},
-           {"Fruit Cocktail", new NEOTwewyItemData(20400,20400)},
-           {"Dark Chocolate Dream", new NEOTwewyItemData(20401,20401)},
-           {"Ruby Chocolate Delight", new NEOTwewyItemData(20402,20402)},
-           {"Ladies' Night Parfait", new NEOTwewyItemData(20403,20403)},
-           {"Boba Milk Tea", new NEOTwewyItemData(20500,20500)},
-           {"Matcha Boba Latte", new NEOTwewyItemData(20501,20501)},
-           {"Strawberry Boba Latte", new NEOTwewyItemData(20502,20502)},
-           {"Muscovado Boba Latte", new NEOTwewyItemData(20503,20503)},
-           {"Mango Boba Latte", new NEOTwewyItemData(20504,20504)},
-           {"Triple Triad Plate", new NEOTwewyItemData(20600,20600)},
-           {"Chicken Curry", new NEOTwewyItemData(20601,20601)},
-           {"Dal Curry", new NEOTwewyItemData(20602,20602)},
-           {"Fish Curry", new NEOTwewyItemData(20603,20603)},
-           {"Japanified Biryani", new NEOTwewyItemData(20604,20604)},
-           {"Pickled Plum Onigiri", new NEOTwewyItemData(20700,20700)},
-           {"Salmon Onigiri", new NEOTwewyItemData(20701,20701)},
-           {"Between-Act Bento", new NEOTwewyItemData(20702,20702)},
-           {"Fried Chicken", new NEOTwewyItemData(20703,20703)},
-           {"Bowl of Oden", new NEOTwewyItemData(20704,20704)},
-           {"Potato Chips", new NEOTwewyItemData(20705,20705)},
-           {"Matsuzaka Beef Bowl", new NEOTwewyItemData(20800,20800)},
-           {"Toyosu Seafood Bowl", new NEOTwewyItemData(20801,20801)},
-           {"Hokkaido Bounty Bowl", new NEOTwewyItemData(20802,20802)},
-           {"Tokyo Roast Beef Bowl", new NEOTwewyItemData(20803,20803)},
-           {"Nagoya Eel Bowl", new NEOTwewyItemData(20804,20804)},
-           {"Grand Slam Meat Bowl", new NEOTwewyItemData(20805,20805)},
-           {"Mixed Chopped Salad", new NEOTwewyItemData(20900,20900)},
-           {"Avocado Toast", new NEOTwewyItemData(20901,20901)},
-           {"Veggie Soup Special", new NEOTwewyItemData(20902,20902)},
-           {"Green Smoothie", new NEOTwewyItemData(20903,20903)},
-           {"Açaí Smoothie", new NEOTwewyItemData(20904,20904)},
-           {"Air in a Can", new NEOTwewyItemData(20905,20905)},
-           {"Cheesy Corndog", new NEOTwewyItemData(21000,21000)},
-           {"Banana Tigim", new NEOTwewyItemData(21001,21001)},
-           {"Pani Puri Plate", new NEOTwewyItemData(21002,21002)},
-           {"Xiaolongbao Set", new NEOTwewyItemData(21003,21003)},
-           {"Takoyaki Tray", new NEOTwewyItemData(21004,21004)},
-           {"Farm-Fresh Cream Cone", new NEOTwewyItemData(21100,21100)},
-           {"Muscat Grape Crêpe", new NEOTwewyItemData(21101,21101)},
-           {"Very Berry Bouquet", new NEOTwewyItemData(21102,21102)},
-           {"Chocolate Soft Serve", new NEOTwewyItemData(21103,21103)},
-           {"Sweet Potato Swirl", new NEOTwewyItemData(21104,21104)},
-           {"Hearty Beef Tacos", new NEOTwewyItemData(21200,21200)},
-           {"Super Spicy Tacos", new NEOTwewyItemData(21201,21201)},
-           {"Spicy Verde Tacos", new NEOTwewyItemData(21202,21202)},
-           {"Holy Mole Tacos", new NEOTwewyItemData(21203,21203)},
-           {"Shoyu Ramen", new NEOTwewyItemData(21300,21300)},
-           {"Salty Lemon Ramen", new NEOTwewyItemData(21301,21301)},
-           {"Miso Ramen", new NEOTwewyItemData(21302,21302)},
-           {"Spicy Miso Ramen", new NEOTwewyItemData(21303,21303)},
-           {"Orange Tea", new NEOTwewyItemData(21400,21400)},
-           {"Berry Blend Tea", new NEOTwewyItemData(21401,21401)},
-           {"Orange Tea Fizz", new NEOTwewyItemData(21402,21402)},
-           {"Bubbly Berry Blend", new NEOTwewyItemData(21403,21403)},
-           {"Non-Vegetarian Thali", new NEOTwewyItemData(21500,21500)},
-           {"Banana Leaf Banquet", new NEOTwewyItemData(21501,21501)},
-           {"Vegetarian Thali", new NEOTwewyItemData(21502,21502)},
-           {"Masala Dosa", new NEOTwewyItemData(21503,21503)},
-           {"Chicken Biryani", new NEOTwewyItemData(21504,21504)},
-           {"Crispylicious Taiyaki", new NEOTwewyItemData(21600,21600)},
-           {"Creamy Matcha Anmitsu", new NEOTwewyItemData(21601,21601)},
-           {"Triple Matcha Parfait", new NEOTwewyItemData(21602,21602)},
-           {"Anko Dango Skewer", new NEOTwewyItemData(21603,21603)},
-           {"Zunda Dango Skewer", new NEOTwewyItemData(21604,21604)},
-           {"Fluffy Pancake Stack", new NEOTwewyItemData(21700,21700)},
-           {"Creamy Berry Shaved Ice", new NEOTwewyItemData(21701,21701)},
-           {"Chocomint Shaved Ice", new NEOTwewyItemData(21702,21702)},
-           {"Chocolate Pancake Stack", new NEOTwewyItemData(21703,21703)},
-           {"Mango Shaved Ice", new NEOTwewyItemData(21704,21704)},
            {"FP", new NEOTwewyItemData(30000,30000)},
            {"Secret Report No. 1", new NEOTwewyItemData(31000,31000)},
            {"Secret Report No. 2", new NEOTwewyItemData(31001,31001)},
@@ -892,7 +796,6 @@ namespace NEOTwewyArchipelagoMod
            {"(CD) Track 42", new NEOTwewyItemData(32048,32048)},
            {"(CD) Track 51", new NEOTwewyItemData(32049,32049)},
            {"(CD) Track 31", new NEOTwewyItemData(32050,32050)},
-           {"Item", new NEOTwewyItemData(33000,33000)},
            {"5 FP", new NEOTwewyItemData(33001,30000,5)},
            {"3x Rare Metal", new NEOTwewyItemData(33002,5101,3)},
            {"3x Tektite", new NEOTwewyItemData(33003,5102,3)},
@@ -1090,9 +993,20 @@ namespace NEOTwewyArchipelagoMod
             {24, 80 },
         };
 
-        public static Dictionary<int, List<int>> SHOP_TO_NODES = new() { };
+        //-------------------------------------------------JSON DATA
+        private static string SHOP_NODE_PATH = "Mods/NeoTwewyArchipelago/Data/shop_social_nodes.json";
+        private static string ITEM_GROUP_PATH = "Mods/NeoTwewyArchipelago/Data/ItemGroups.json";
+        private static string ENTRANCE_PATH = "Mods/NeoTwewyArchipelago/Data/day_entrances.json";
+        private static string IMPRINT_RULE_PATH = "Mods/NeoTwewyArchipelago/Data/imprint_rules.json";
 
-        public static void Initialize()
+        public static Dictionary<int, List<int>> SHOP_TO_NODES = new() { };
+        public static Dictionary<string, List<string>> ITEM_GROUPS = new() { };
+        public static Dictionary<string, Entrance> ENTRANCES = new Dictionary<string, Entrance>();
+        public static Dictionary<string, Rule> IMPRINT_RULES = new Dictionary<string, Rule>();
+
+        //private static Dictionary<string, Dictionary> PATH_MAPPING = new Dictionary<string, Dictionary>();
+
+        public static void Initialize() //TODO WE Need a better method for this!!!!
         {
             if (File.Exists(SHOP_NODE_PATH))
             {
@@ -1111,6 +1025,128 @@ namespace NEOTwewyArchipelagoMod
             {
                 MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {SHOP_NODE_PATH}, please make sure you installed the mod correctly!");
             }
+            //ITEM_GROUPS
+            if (File.Exists(ITEM_GROUP_PATH))
+            {
+                string json = File.ReadAllText(ITEM_GROUP_PATH);
+                try
+                {
+                    ITEM_GROUPS = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json);
+                }
+                catch (Exception e)
+                {
+                    MelonLogger.Error(e);
+                    MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {ITEM_GROUP_PATH}, please make sure you installed the mod correctly!");
+                    return;
+                }
+            }
+            else
+            {
+                MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {ITEM_GROUP_PATH}, please make sure you installed the mod correctly!");
+            }
+            //ENTRANCE_RULES
+            if (File.Exists(ENTRANCE_PATH))
+            {
+                string json = File.ReadAllText(ENTRANCE_PATH);
+                try
+                {
+                    List<JObject> object_list = JsonConvert.DeserializeObject<List<JObject>>(json);
+
+                    foreach (JObject entry in object_list)
+                    {
+                        //MelonLogger.Msg(entry);
+                        string from_region = entry["from_region"].ToString();
+                        string to_region = entry["to_region"].ToString();
+
+                        JObject rule_json = entry["rule"] as JObject;
+                        Rule rule = new True_();
+                        
+                        if (rule_json != null)
+                        {
+                            rule = CreateRule(rule_json);
+                        }
+
+                        string condition = entry["condition"].ToString();
+
+                        //MelonLogger.Msg($"{from_region} -> {to_region} | {rule} | {condition}");
+
+                        Entrance entrance = new Entrance(from_region, to_region, rule, condition);
+
+                        ENTRANCES[entrance.name] = entrance;
+                    }
+                }
+                catch (Exception e)
+                {
+                    MelonLogger.Error(e);
+                    MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {ENTRANCE_PATH}, please make sure you installed the mod correctly!");
+                    return;
+                }
+            }
+            else
+            {
+                MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {ENTRANCE_PATH}, please make sure you installed the mod correctly!");
+            }
+            //IMPRINT_RULES
+            if (File.Exists(IMPRINT_RULE_PATH))
+            {
+                string json = File.ReadAllText(IMPRINT_RULE_PATH);
+                try
+                {
+                    Dictionary<string,JObject> object_list = JsonConvert.DeserializeObject<Dictionary<string,JObject>>(json);
+
+                    foreach (var pair in object_list)
+                    {
+                        Rule rule = CreateRule(pair.Value);
+                        
+                        IMPRINT_RULES[pair.Key] = rule;
+                        MelonLogger.Msg($"{pair.Key} > {IMPRINT_RULES[pair.Key]}");
+                    }
+                    
+                }
+                catch (Exception e)
+                {
+                    MelonLogger.Error(e);
+                    MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {IMPRINT_RULE_PATH}, please make sure you installed the mod correctly!");
+                    return;
+                }
+            }
+            else
+            {
+                MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {IMPRINT_RULE_PATH}, please make sure you installed the mod correctly!");
+            }
+        }
+
+
+        
+
+
+        private static Rule CreateRule(JToken token)
+        {
+            
+            string ruleName = token["type"].ToString();
+
+            switch (ruleName)
+            {
+                case "Or":
+                    return new Or(token["children"]!.Select(CreateRule).ToArray());
+
+                case "And":
+                    return new And(token["children"].Select(CreateRule).ToArray());
+
+                case "HasAll":
+                    string[] itemNames = token["item_names"].ToObject<string[]>();
+                    return new HasAll(itemNames);
+
+                case "Has":
+                    return new Has(Convert.ToString(token["item_name"]), Convert.ToInt32(token["count"]));
+
+                case "HasGroup":
+                    return new HasGroup(Convert.ToString(token["item_name_group"]), Convert.ToInt32(token["count"]));
+
+                default:
+                    MelonLogger.Error($"No implementation for rule {ruleName}");
+                    return new True_();
+            }
         }
 
     }
@@ -1127,6 +1163,30 @@ namespace NEOTwewyArchipelagoMod
         public int drop_rate = drop_rate;
         public ItemType type = type;
         public int[] sameSkill = same_skill ?? [];
+    }
+
+    public class Entrance(string from, string to, Rule rule, string condition = "True")
+    {
+        public string from_region = from;
+        public string to_region = to;
+        public string name = $"{from} to {to}";
+
+        public Rule rule = rule;
+        public string condition = condition;
+
+        public bool Resolve()
+        {
+            //MelonLogger.Msg(condition);
+            if (condition == "True")
+            {
+                return true;
+            }
+            else if (typeof(ModOptions).GetField(condition).GetValue(null) != null)
+            {
+                return true;
+            }
+            return false;
+        }
     }
 
 }
