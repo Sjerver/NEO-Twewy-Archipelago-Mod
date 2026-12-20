@@ -1,10 +1,14 @@
-﻿using System;
+﻿using Il2Cpp;
+using Il2CppMaster;
+using Il2CppSystem.Runtime.Remoting.Messaging;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using static Il2Cpp.TextConstants;
 
 
 namespace NEOTwewyArchipelagoMod
@@ -253,6 +257,78 @@ namespace NEOTwewyArchipelagoMod
         public override string GetResolutionString()
         {
             return "";
+        }
+    }
+
+    public class AllSlotsBrand : Rule
+    {
+        public string brand;
+        public AllSlotsBrand(string brand)
+        {
+            this.brand = brand;
+        }
+
+        public override bool Resolve()
+        {
+            return RuleInterpreter.AllSlotsBrand(brand);
+        }
+
+        public override string ToString()
+        {
+            return $"AllSlotsBrand({brand})";
+        }
+
+        public override string GetResolutionString()
+        {
+            string parts = $"AllSlotsBrand(<color={GetHexColor()}>{brand}</color>)";
+            Brand.ELabel brandLabel = (Brand.ELabel)NEOTwewyDataManager.item_data[$"Progressive VIP {brand}"].id;
+
+            Dictionary<CostumeSlot.ELabel, List<Costume>> categories = new Dictionary<CostumeSlot.ELabel, List<Costume>>();
+            var costumes = MasterDataBase<Costume>.Array;
+            foreach (Costume costume in costumes)
+            {
+                if (costume.Brand == brandLabel)
+                {
+                    if (!categories.Keys.Contains(costume.SlotType))
+                    {
+                        categories[costume.SlotType] = new List<Costume>();
+                    }
+                    categories[costume.SlotType].Add(costume);
+                }
+
+            }
+
+            List<Costume> total_top = categories[CostumeSlot.ELabel.Tops].Concat(categories[CostumeSlot.ELabel.TopsAndBottoms]).ToList();
+            List<Costume> total_bottom = categories[CostumeSlot.ELabel.Bottoms].Concat(categories[CostumeSlot.ELabel.TopsAndBottoms]).ToList();
+
+            Dictionary<string, List<Costume>> category_lists = new()
+            {
+                {"Headgear", categories[CostumeSlot.ELabel.Head]},
+                {"Top", total_top},
+                {"Bottom", total_bottom},
+                {"Shoes", categories[CostumeSlot.ELabel.Shoes]},
+                {"Accessory", categories[CostumeSlot.ELabel.Accessory]},
+
+            };
+
+            foreach(KeyValuePair<string, List<Costume>>  pair in category_lists)
+            {
+                parts += $"=> {pair.Key}: [";
+                foreach (Costume costume in pair.Value)
+                {
+                    if (NEOTwewyDataManager.TryGetName((int)costume.mItemId, ItemType.AllItems, out string name))
+                    {
+                        Has newRule = new Has(name);
+                        parts += $"{newRule.GetResolutionString()},";
+                    }
+                    else
+                    {
+                        parts += "$UNKNOWN,";
+                    }
+                }
+                parts += "]\n";
+            }
+            return parts;
         }
     }
 }

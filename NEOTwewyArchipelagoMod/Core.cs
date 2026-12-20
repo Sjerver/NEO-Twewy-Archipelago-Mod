@@ -490,7 +490,7 @@ namespace NEOTwewyArchipelagoMod
                 if (gameDay <= collectedSecretReports)
                 {
                     furthestDayReached++;
-                    if (furthestDayReached == 7) { save.setGoalAchieved(true); }
+                    if (furthestDayReached == 8) { save.setGoalAchieved(true); }
                     return true;
                 }
                 else

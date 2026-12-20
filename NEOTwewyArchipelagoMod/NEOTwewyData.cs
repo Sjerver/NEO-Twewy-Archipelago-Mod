@@ -815,8 +815,10 @@ namespace NEOTwewyArchipelagoMod
            {"SNS Node: Kohei Toyohashi", new NEOTwewyItemData(50028,28, type: ItemType.SocialNode)},
            {"SNS Node: Yoko Norimoto", new NEOTwewyItemData(50029,29, type: ItemType.SocialNode)},
            {"SNS Node: Katsuhiko Tanimaru", new NEOTwewyItemData(50033,33, type: ItemType.SocialNode)},
+           {"SNS Node: Reaper", new NEOTwewyItemData(50036,36, type: ItemType.SocialNode)},
            {"SNS Node: Yuika Kaga", new NEOTwewyItemData(50042,42, type: ItemType.SocialNode)},
            {"SNS Node: Yusei Iseya", new NEOTwewyItemData(50044,44, type: ItemType.SocialNode)},
+           {"SNS Node: Shuntaro Harima", new NEOTwewyItemData(50045,45, type: ItemType.SocialNode)},
            {"SNS Node: Jun Sonobe", new NEOTwewyItemData(50064,64, type: ItemType.SocialNode)},
            {"SNS Node: Akari Minamino", new NEOTwewyItemData(50065,65, type: ItemType.SocialNode)},
            {"SNS Node: Sakura Koga", new NEOTwewyItemData(50066,66, type: ItemType.SocialNode)},
@@ -847,6 +849,7 @@ namespace NEOTwewyArchipelagoMod
            {"SNS Node: Izumi Ariyoshi", new NEOTwewyItemData(50092,92, type: ItemType.SocialNode)},
            {"SNS Node: Shinobu Sato", new NEOTwewyItemData(50093,93, type: ItemType.SocialNode)},
            {"SNS Node: Rieko Kawahara", new NEOTwewyItemData(50094,94, type: ItemType.SocialNode)},
+           {"SNS Node: Trader Ryoji", new NEOTwewyItemData(50095,95, type: ItemType.SocialNode)},
            {"EASY Difficulty", new NEOTwewyItemData(60000,0, type: ItemType.Skill)},
            {"HARD Difficulty", new NEOTwewyItemData(60001,1, type: ItemType.Skill)},
            {"ULTIMATE Difficulty", new NEOTwewyItemData(60002,2, type: ItemType.Skill)},
@@ -920,6 +923,7 @@ namespace NEOTwewyArchipelagoMod
            {"[New characters]", new NEOTwewyItemData(710150,10150, type: ItemType.Keyword)},
            {"[Bubble tea cafe]", new NEOTwewyItemData(710160,10160, type: ItemType.Keyword)},
            {"[Curry]", new NEOTwewyItemData(710170,10170, type: ItemType.Keyword)},
+           {"[Complex]", new NEOTwewyItemData(710180,10180, type: ItemType.Keyword)},
            {"[Protect]", new NEOTwewyItemData(720010,20010, type: ItemType.Keyword)},
            {"[Meet]", new NEOTwewyItemData(720020,20020, type: ItemType.Keyword)},
            {"[Cry]", new NEOTwewyItemData(720030,20030, type: ItemType.Keyword)},
@@ -1142,6 +1146,9 @@ namespace NEOTwewyArchipelagoMod
 
                 case "HasGroup":
                     return new HasGroup(Convert.ToString(token["item_name_group"]), Convert.ToInt32(token["count"]));
+
+                case "AllSlotsBrand":
+                    return new AllSlotsBrand(Convert.ToString(token["brand"]));
 
                 default:
                     MelonLogger.Error($"No implementation for rule {ruleName}");

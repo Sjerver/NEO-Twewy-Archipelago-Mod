@@ -85,8 +85,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             //Midaregami
             { "board_w1d2_T3_m1", new EntranceHelpText(HelpType.Entrance, "W1D2-104 to W1D2-Dogenzaka", "One of these items should help us progress:")},
             //Joli becot thread
-            { "board_w1d3_T3", new EntranceHelpText(HelpType.Entrance, "W1D3-Scramble II to W1D3-Center", "It seems like you can hint for 'Joli Becot Thread' to figure out how to get them...")}
+            { "board_w1d3_T3", new EntranceHelpText(HelpType.Entrance, "W1D3-Scramble II to W1D3-Center", "It seems like you can hint for 'Joli Becot Thread' to figure out how to get them...")},
 
+            //Day 7 Tower -> Spain All garagara Threads
+            { "board_w1d7_T3_m2", new EntranceHelpText(HelpType.Entrance, "W1D7-TOWER to W1D7-Spain", "") },
+            //Day 7 O-EAST -> 104 Top o Topo Thread 
+            { "board_w1d7_T9_m1", new EntranceHelpText(HelpType.Entrance, "W1D7-O-EAST to W1D7-104", "") },
         };
 
         public static void EnqueueMessage(string msg)

@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using UnityEngine.UI;
 using static Il2Cpp.SortWindow;
 using static Il2CppCustomComponents.LinedRectGraphic.LinedRect;
+using static Il2CppUI.Battle.BattlePauseSelectController;
 using static MelonLoader.MelonLogger;
 
 namespace NEOTwewyArchipelagoMod
@@ -86,6 +87,40 @@ namespace NEOTwewyArchipelagoMod
             }
                
             return false;
+        }
+
+        public static bool AllSlotsBrand(string brandName)
+        {
+            Brand.ELabel brand = (Brand.ELabel)NEOTwewyDataManager.item_data[$"Progressive VIP {brandName}"].id;
+
+            SaveDataRecord saveDataRecord = SaveLoadController.Get<SaveDataRecord>();
+            var costumes = MasterDataBase<Costume>.Array;
+
+            Dictionary<CostumeSlot.ELabel, List<Costume>> categories = new Dictionary<CostumeSlot.ELabel, List<Costume>>();
+
+            foreach (Costume costume in costumes)
+            {
+                if(costume.Brand == brand)
+                {
+                    if (!categories.Keys.Contains(costume.SlotType))
+                    {
+                        categories[costume.SlotType] = new List<Costume>();
+                    }
+                    categories[costume.SlotType].Add(costume);
+                }
+                
+            }
+
+
+            bool head = categories[CostumeSlot.ELabel.Head].Any(costume => saveDataRecord.IsGetItem(costume.mItemId));
+            List<Costume> total_top = categories[CostumeSlot.ELabel.Tops].Concat(categories[CostumeSlot.ELabel.TopsAndBottoms]).ToList();
+            bool top = total_top.Any(costume => saveDataRecord.IsGetItem(costume.mItemId));
+            List<Costume> total_bottom = categories[CostumeSlot.ELabel.Bottoms].Concat(categories[CostumeSlot.ELabel.TopsAndBottoms]).ToList();
+            bool bottom = total_bottom.Any(costume => saveDataRecord.IsGetItem(costume.mItemId));
+            bool shoes = categories[CostumeSlot.ELabel.Shoes].Any(costume => saveDataRecord.IsGetItem(costume.mItemId));
+            bool accessory = categories[CostumeSlot.ELabel.Accessory].Any(costume => saveDataRecord.IsGetItem(costume.mItemId));
+
+            return head && top && bottom && shoes && accessory;
         }
     }
 
