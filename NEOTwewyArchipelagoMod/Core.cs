@@ -3,6 +3,7 @@ using Archipelago.MultiClient.Net.Exceptions;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.MessageLog.Parts;
 using Archipelago.MultiClient.Net.Models;
+using Harmony;
 using Il2Cpp;
 using Il2CppCriMana;
 using Il2CppInterop.Runtime;
@@ -29,6 +30,7 @@ namespace NEOTwewyArchipelagoMod
 
         public static bool DEBUG = false;
         public static bool ENEMY_HP_1 = false;
+        public static bool FLAG_VIEW = false;
 
         public static KeyCode SKIP_DAY_BUTTON = KeyCode.F5;
 
@@ -49,6 +51,16 @@ namespace NEOTwewyArchipelagoMod
         public static List<Scenario.EName> alwaysOffFlags = new List<Scenario.EName>()
         {
             Scenario.EName.System_Battle_DisableBadgeDrop
+        };
+
+        public static Dictionary<int, Scenario.EName> questReadyFlags = new Dictionary<int, Scenario.EName>()
+        {
+            {1140055, Scenario.EName.quest_scenario_sub02_ready},  //"W1D4 - Eiji Oji Quest (FP)"
+            {1140065, Scenario.EName.quest_scenario_sub04_ready}, //"W1D4 - The Don Quest (FP)"
+            {1150095, Scenario.EName.quest_scenario_sub05_ready}, //"W1D5 - The Don Quest (FP)"
+
+            //{"W2D1 Wallet Woes", Scenario.EName.quest_scenario_sub07_ready},
+            //{"W2D5 - A Prince possessed", Scenario.EName.quest_scenario_sub14_ready},
         };
 
         //Current save object
@@ -233,6 +245,23 @@ namespace NEOTwewyArchipelagoMod
                         {
                             SaveLoadController.Get<SaveDataField>().SetScenarioFlag(flag, false);
                             //MelonLogger.Msg($"Set {flag} to false");
+                        }
+                    }
+                    foreach(KeyValuePair<int, Scenario.EName> pair in questReadyFlags)
+                    {
+                        //GameLocationID gameID = new GameLocationID(pair.Key);
+                        ArchipelagoLocationID locationID = new ArchipelagoLocationID(pair.Key);
+                        if(save.TryGetArchipelagoItem(locationID, out ArchipelagoItem item))
+                        {//Location exists for us
+                            bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(pair.Value);
+                            if (save.IsLocationChecked(locationID) && !currentValue)
+                            {
+                                SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, true);
+                            }
+                            else if(!save.IsLocationChecked(locationID) && currentValue)
+                            {
+                                SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, false);
+                            }
                         }
                     }
                 }

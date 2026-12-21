@@ -64,6 +64,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         {
             { 1001010, "skills"},
             { 1002010, "message_log"},
+            { 1003010, "flags"},
 
         };
 
@@ -115,7 +116,10 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     {
                         //MelonLogger.Msg("Day 0 start board flag change");
                         boardData.mOpenScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
-                        boardData.mCheckScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
+                        if(boardData.mCheckScenarioFlag.Count > 0)
+                        {
+                            boardData.mCheckScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
+                        }
                         //boardData.mGrayoutScenarioFlag[0] = Scenario.EName.System_EnableMenu_Badge;
                     }
                 }
@@ -197,6 +201,15 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         finalString += msg + "\n"; 
                     }
                     __instance.mText.text = finalString;
+                }
+                else if(messageType == "flags" && Core.FLAG_VIEW)
+                {
+                    __instance.mText.text = "";
+                    foreach (Scenario.EName flag in Core.questReadyFlags.Values)
+                    {
+                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
+                        __instance.mText.text += $"{flag} = {currentValue}" + "\n";
+                    }
                 }
             }
         }
