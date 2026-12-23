@@ -55,6 +55,14 @@ namespace NEOTwewyArchipelagoMod
                             return true;
                         }
                         break;
+                    case ItemType.PlayerCharacter:
+                        SaveDataPlayerTeam saveDataPlayerTeam = SaveLoadController.Get<SaveDataPlayerTeam>();
+                        if (saveDataPlayerTeam.IsJoinedPlayerMember((BattlePlayer.ELabel)itemID))
+                        {
+                            MelonLogger.Msg($"{(BattlePlayer.ELabel)itemID} has joined");
+                            return true;
+                        }
+                        break;
 
                     case ItemType.AllItems:
                         SaveDataRecord saveDataRecord = SaveLoadController.Get<SaveDataRecord>();

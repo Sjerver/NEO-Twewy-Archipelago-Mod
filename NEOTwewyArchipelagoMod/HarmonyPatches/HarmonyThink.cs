@@ -205,11 +205,20 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 else if(messageType == "flags" && Core.FLAG_VIEW)
                 {
                     __instance.mText.text = "";
-                    foreach (Scenario.EName flag in Core.questReadyFlags.Values)
+                    //foreach (Scenario.EName flag in Core.questReadyFlags.Values)
+                    //{
+                    //    bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
+                    //    __instance.mText.text += $"{flag} = {currentValue}" + "\n";
+                    //}
+                    int memberCount = SaveLoadController.Get<SaveDataPlayerTeam>().GetMemberCount();
+                    __instance.mText.text += $"{memberCount}";
+                    int iVar14 = 0;
+                    do
                     {
-                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
-                        __instance.mText.text += $"{flag} = {currentValue}" + "\n";
-                    }
+                        SaveDataPlayerTeam.IPlayerData playerData = SaveLoadController.Get<SaveDataPlayerTeam>().GetTeamMenuPlayer(iVar14);
+                        MelonLogger.Msg(playerData.PlayerId);
+                        iVar14 = iVar14 + 1;
+                    } while (iVar14 < memberCount);
                 }
             }
         }

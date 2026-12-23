@@ -26,6 +26,7 @@ namespace NEOTwewyArchipelagoMod
 
         public static long DLC_LOCATION_MODIFIER = 1_900_000;
         public static long SCENARIO_LOCATION_MODIFIER   = 1_000_000;
+        public static long PLAYER_LOCATION_MODIFIER = 801_000;
         public static long STRUGGLE_LOCATION_MODIFIER = 800_000;
         public static long IMPRINT_KEYWORD_LOCATION_MODIFIER = 700_000;
         public static long SKILL_LOCATION_MODIFIER      = 600_000;
@@ -58,6 +59,10 @@ namespace NEOTwewyArchipelagoMod
             else if (id >= SCENARIO_LOCATION_MODIFIER)
             {
                 return LocationType.ScenarioReward;
+            }
+            else if (id >= PLAYER_LOCATION_MODIFIER)
+            {
+                return LocationType.PlayerCharacter;
             }
             else if(id >= STRUGGLE_LOCATION_MODIFIER)
             {
@@ -123,6 +128,9 @@ namespace NEOTwewyArchipelagoMod
                 case LocationType.ImprintKeyword:
                     //No game id to get
                     break;
+                case LocationType.PlayerCharacter:
+                    gameID = gameID - PLAYER_LOCATION_MODIFIER;
+                    break;
                 case LocationType.Struggle:
                     gameID = gameID - STRUGGLE_LOCATION_MODIFIER;
                     break;
@@ -172,6 +180,9 @@ namespace NEOTwewyArchipelagoMod
                     break;
                 case LocationType.ScenarioReward:
                     archiID = archiID + SCENARIO_LOCATION_MODIFIER;
+                    break;
+                case LocationType.PlayerCharacter:
+                    archiID = archiID + PLAYER_LOCATION_MODIFIER;
                     break;
                 case LocationType.Struggle:
                     archiID = archiID + STRUGGLE_LOCATION_MODIFIER;
@@ -232,7 +243,8 @@ namespace NEOTwewyArchipelagoMod
         Skill,
         SocialNode,
         VIP,
-        Keyword
+        Keyword,
+        PlayerCharacter
     }
 
     public enum LocationType
@@ -249,7 +261,8 @@ namespace NEOTwewyArchipelagoMod
         SocialNode,
         VIP,
         ImprintKeyword,
-        Struggle
+        Struggle,
+        PlayerCharacter
     }
 
     [TypeConverter(typeof(GameLocationIDTypeConverter))]

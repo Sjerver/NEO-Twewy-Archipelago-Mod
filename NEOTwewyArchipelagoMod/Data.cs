@@ -1868,13 +1868,4 @@ namespace NEOTwewyArchipelagoMod
                 {Scenario.EName.story_w1d7_90_020_main,(7, new GameLocationID(107))},
             };
     }
-    public static class CustomEventData
-    {
-        //Player charactera and which custmo reward they should trigger upon joining
-        public static readonly Dictionary<BattlePlayer.ELabel, GameLocationID> memberToRewardID = new()
-        {
-            //{ BattlePlayer.ELabel.Minamimoto, new GameLocationID(110010) } //TODO: This is for later once we get Player Character Rando
-        };
-    }
-
 }

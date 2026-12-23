@@ -18,6 +18,7 @@ namespace NEOTwewyArchipelagoMod
         public static bool shops = false;
         public static bool imprint_keywords = false;
         public static bool noise_drops = false;
+        public static bool player_characters = false;
         public static double cutscene_skip_speed = 10.0;
         public static Dictionary<long, int> fp_costs = new Dictionary<long, int>();
 
@@ -33,7 +34,7 @@ namespace NEOTwewyArchipelagoMod
 
         public static void UpdateOption(string key, object value)
         {
-            string[] boolOptions = ["prevent_out_of_logic", "soundsurf", "sns", "shops", "shop_hints", "skill_hints", "imprint_keywords", "noise_drops"];
+            string[] boolOptions = ["prevent_out_of_logic", "soundsurf", "sns", "shops", "shop_hints", "skill_hints", "imprint_keywords", "noise_drops", "player_characters"];
             if (boolOptions.Contains(key))
             {
                 typeof(ModOptions).GetField(key).SetValue(null, Convert.ToBoolean(value));

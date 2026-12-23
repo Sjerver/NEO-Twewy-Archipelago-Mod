@@ -208,6 +208,9 @@ namespace NEOTwewyArchipelagoMod
             else if (itemType == ItemType.Keyword)
             {
                 description = $"A keyword used for imprinting.";
+            } else if (itemType == ItemType.PlayerCharacter)
+            {
+                description = $"{name} joins your Party!";
             }
         }
 

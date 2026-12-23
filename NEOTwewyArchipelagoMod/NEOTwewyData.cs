@@ -938,6 +938,9 @@ namespace NEOTwewyArchipelagoMod
            {"[Appropriate]", new NEOTwewyItemData(730020,30020, type: ItemType.Keyword)},
            {"[Bad]", new NEOTwewyItemData(730030,30030, type: ItemType.Keyword)},
            {"[Numerous]", new NEOTwewyItemData(730040,30040, type: ItemType.Keyword)},
+           {"Fret", new NEOTwewyItemData(400003,3, type: ItemType.PlayerCharacter)},
+           {"Nagi", new NEOTwewyItemData(400004,4, type: ItemType.PlayerCharacter)},
+           {"Minamimoto", new NEOTwewyItemData(400007,7, type: ItemType.PlayerCharacter)},
            {"Progressive VIP Unbranded", new NEOTwewyItemData(300000,0, type: ItemType.VIP)},
            {"Progressive VIP Joli becot", new NEOTwewyItemData(300002,2, type: ItemType.VIP)},
            {"Progressive VIP Top o' Topo", new NEOTwewyItemData(300001,1, type: ItemType.VIP)},
@@ -1103,7 +1106,7 @@ namespace NEOTwewyArchipelagoMod
                         Rule rule = CreateRule(pair.Value);
                         
                         IMPRINT_RULES[pair.Key] = rule;
-                        MelonLogger.Msg($"{pair.Key} > {IMPRINT_RULES[pair.Key]}");
+                        //MelonLogger.Msg($"{pair.Key} > {IMPRINT_RULES[pair.Key]}");
                     }
                     
                 }

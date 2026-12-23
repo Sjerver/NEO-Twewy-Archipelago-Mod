@@ -14,6 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.U2D;
 using UnityEngine.UI;
 using static Il2CppUI.Battle.BattleResultBadgeController;
 using static MelonLoader.MelonLogger;
@@ -61,7 +62,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         {
             if (!item.IsItemFromOurSlot() || item.itemType == ItemType.AllItems)
             {
-                
+
                 AllItems itemObject = MasterDataBase<AllItems>.Get((int)item.id);
 
                 string atlasPath = UIUtility.GetItemAtlasPath(itemObject);
@@ -85,7 +86,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 {
                     UISpriteBankPatch.CharacterIconLoader.AddLoader("SphereChara" + item.id, iconTexture);
                     UISpriteBankPatch.CharacterIconLoader.Run(
-                        DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(() => {
+                        DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(() =>
+                        {
                             Sprite sprite = UISpriteBankPatch.CharacterIconLoader.GetSprite("SphereChara" + item.id, Vector2.zero);
                             image.sprite = sprite;
                             setImage(image);
@@ -125,6 +127,64 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 image.sprite = getColoredSprite(BOOK_PATH, 30f);
                 setImage(image);
             }
+            else if (item.itemType == ItemType.PlayerCharacter)
+            {
+
+                string atlasPath = UIConstValues.GetAtlasPath("Chara/BadgeEquip");
+                UISpriteBank.Instance.LoadSpriteAtlas(atlasPath, true, DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(() =>
+                {
+                    string spriteName = $"UI_menu_01_chara_0{item.id}_sel"; 
+                    //MelonLogger.Msg($"{atlasPath} atlas -> spriteName {spriteName}");
+                    image.sprite = UISpriteBank.Instance.GetSprite(atlasPath, spriteName);
+                    setImage(image);
+                }));
+
+
+            }
+        }
+
+        private static void LogAtlasSpriteNames(string atlasPath)
+        {
+            UISpriteBank.Instance.LoadSpriteAtlas(atlasPath, true, DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(() =>
+            {
+                MelonLogger.Msg($"Test");
+
+                if (UISpriteBank.Instance.mAtlasCache.TryGetValue(atlasPath, out UISpriteBank.AtlasInfo info))
+                {
+                    var atlas = info.Atlas;
+                    MelonLogger.Msg("Atlas");
+
+                    int count = atlas.spriteCount;
+                    MelonLogger.Msg($"Count");
+
+                    var sprites = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<UnityEngine.Sprite>(count);
+                    MelonLogger.Msg($"Fake Sprites");
+                    int retrieved = atlas.GetSprites(sprites);
+                    MelonLogger.Msg($"Retrieved sprites");
+
+                    MelonLogger.Msg($"Atlas sprite count: {count}");
+                    MelonLogger.Msg($"Retrieved sprite count: {retrieved}");
+
+                    for (int i = 0; i < retrieved; i++)
+                    {
+                        if (sprites[i] == null)
+                        {
+                            MelonLogger.Warning($"Sprite at index {i} is null");
+                            continue;
+                        }
+
+                        MelonLogger.Msg($"Sprite: {sprites[i].name}");
+                    }
+                }
+                else
+                {
+                    MelonLogger.Msg($"Could not get {atlasPath}");
+                }
+
+                //MelonLogger.Msg($"{atlasPath} atlas -> spriteName {spriteName}");
+                //image.sprite = UISpriteBank.Instance.GetSprite(atlasPath, spriteName);
+                //setImage(image);
+            }));
         }
 
         public static Sprite getColoredSprite(string path, float hueShift)

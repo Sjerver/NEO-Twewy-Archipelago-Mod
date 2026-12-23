@@ -48,6 +48,11 @@ namespace NEOTwewyArchipelagoMod
             Scenario.EName.System_EnableMenu_Badge, //Can't be true unless Rindo is initalized
         };
 
+        public static List<Tips.ELabel> alwaysOnTips = new List<Tips.ELabel>()
+        {
+            Tips.ELabel.Tips_0003, //Battle Tutorial
+        };
+
         public static List<Scenario.EName> alwaysOffFlags = new List<Scenario.EName>()
         {
             Scenario.EName.System_Battle_DisableBadgeDrop
@@ -225,8 +230,8 @@ namespace NEOTwewyArchipelagoMod
                 }
 
                 //TODO: DO we need to do this every frame?
-                if (SaveLoadController.Get<SaveDataField>().GetTipsFlag(Tips.ELabel.Tips_0003))
-                {//Only once we can ensure that we have at least some pins equipped
+                //if (SaveLoadController.Get<SaveDataField>().GetTipsFlag(Tips.ELabel.Tips_0003))
+                //{//Only once we can ensure that we have at least some pins equipped
                     for (int i = 0; i < alwaysOnFlags.Count; i++)
                     {
                         Scenario.EName flag = alwaysOnFlags[i];
@@ -236,6 +241,14 @@ namespace NEOTwewyArchipelagoMod
                             SaveLoadController.Get<SaveDataField>().SetScenarioFlag(flag, true);
                             //MelonLogger.Msg($"Set {flag} to true");
                         }
+                    }
+                    for (int i = 0; i < alwaysOnTips.Count; i++)
+                    {
+                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetTipsFlag(alwaysOnTips[i]);
+                        if (currentValue != true)
+                        {
+                            SaveLoadController.Get<SaveDataField>().SetTipsFlag(alwaysOnTips[i], true);
+                        }  
                     }
                     for (int i = 0; i < alwaysOffFlags.Count; i++)
                     {
@@ -264,7 +277,7 @@ namespace NEOTwewyArchipelagoMod
                             }
                         }
                     }
-                }
+                //}
 
                 rewardSafety.safeStatusCheck();
                 if (save.getRewardQueueSize() > 0 && !processingArchiItem)
@@ -432,6 +445,7 @@ namespace NEOTwewyArchipelagoMod
                         }
                     }
                     //Keywords can never display anything so nothing needed here
+                    //PlayerCharacter can never display anything so nothing needed here
                 }
 
             }
@@ -678,6 +692,11 @@ namespace NEOTwewyArchipelagoMod
                 } else if (rewardToTrigger.itemType == ItemType.Keyword)
                 {
                     PatchFieldManagerImprint.CustomReserveImprintKeyword(rewardToTrigger);
+                } else if (rewardToTrigger.itemType == ItemType.PlayerCharacter)
+                {
+                    //Queue First and trigger later to do join operations at a safe time
+                    Core.archiItemDisplayQueue.Enqueue(rewardToTrigger);
+                    //PatchScenarioJoinCharacter.TriggerCustomJoin(rewardToTrigger);
                 }
                 else
                 {
@@ -711,6 +730,14 @@ namespace NEOTwewyArchipelagoMod
             }
 
             ArchipelagoItem item = archiItemDisplayQueue.Dequeue();
+
+            long item_id = item.id;
+            if (item.itemType == ItemType.PlayerCharacter)
+            { //Trigger here because of safety
+                PatchScenarioJoinCharacter.TriggerCustomJoin(item);
+                item_id = ARCHIPELAGO_ITEM_ID;
+            }
+
             //MelonLogger.Msg($"Archipelago dialog open call for {item.name} {item.id} {item.itemType} from {item.locationName}");
             if (item.itemType == ItemType.VIP)
             {
@@ -731,12 +758,14 @@ namespace NEOTwewyArchipelagoMod
             else
             {
                 DialogGetUI.OpenItemGetDialog(
-                    (AllItems.ELabel)item.id,
+                    (AllItems.ELabel)item_id,
                     -((int)item.locationID.Value), //Gets passed as negative location value to distinguish it from "real" item
                     DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(OnArchipelagoUIEnd),
                     DelegateSupport.ConvertDelegate<Il2CppSystem.Action<DialogGetUI>>(OnArchipelagoDialogEnded)
                 );
             }
+
+            
         }
 
         private static void OnArchipelagoUIEnd()

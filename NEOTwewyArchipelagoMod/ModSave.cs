@@ -241,6 +241,7 @@ namespace NEOTwewyArchipelagoMod
                         break;
 
                     case LocationType.ImprintKeyword:
+                    case LocationType.PlayerCharacter:
                         //Cannot display anything naturally, most is handled by server
                         archipelagoItemCheck = true;
                         break;
@@ -273,6 +274,10 @@ namespace NEOTwewyArchipelagoMod
                         case ItemType.Keyword:
                             //MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red,"CharacterNode item not implemented yet");
                             //Currently we dont need to do anything here, since always handled by server
+                            break;
+
+                        case ItemType.PlayerCharacter:
+                            //does not have a "Natural" display but is triggered after receive from server
                             break;
 
                         default:

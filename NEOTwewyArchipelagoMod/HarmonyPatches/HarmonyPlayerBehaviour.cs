@@ -1,106 +1,136 @@
 ﻿using HarmonyLib;
 using Il2Cpp;
+using Il2CppCriMana;
+using Il2CppCustomAssets;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppMaster;
 using Il2CppScenario;
+using Il2CppSystem.Linq;
 using MelonLoader;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.UI;
+using static Il2Cpp.TextConstants;
+using static Il2CppCustomComponents.FixedSpriteParameterTable;
+using static Il2CppCustomComponents.LinedRectGraphic.LinedRect;
+using static MelonLoader.MelonLogger;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
 {
-    [HarmonyPatch(typeof(SaveDataPlayerTeam), "JoinMember")]
+    [HarmonyPatch(typeof(SaveDataPlayerTeam))]
     public static class PatchJoinMember
     {
-        public static void Prefix(int __0, BattlePlayer.ELabel __1)
+        [HarmonyPatch("JoinPlayerMember")]
+        [HarmonyPostfix]
+        public static void PostJoinPlayerMember(BattlePlayer.ELabel playerID, bool __result)
         {
-            //Triggered for Minamimoto Day 3
-            //Did not trigger revisiting w2d7, but did trigger on normal visit
-
-            //MelonLogger.Msg($"Member joined index {__0} and Label {__1}");
-            //if (CustomEventData.memberToRewardID.TryGetValue(__1, out GameLocationID rewardID))
-            //{
-            //    ArchipelagoLocationID location = ArchipelagoData.GetArchipelagoLocation(rewardID, LocationType.ScenarioReward);
-            //    //if(Core.save.TryGetArchipelagoItem(location, out ArchipelagoItem item))
-            //    //{
-            //    //    if (item.id == Core.ARCHIPELAGO_ITEM_ID && !Core.save.IsLocationChecked(location))
-            //    //    {
-            //    //        Core.archiItemDisplayQueue.Enqueue(item);
-            //    //    }
-            //    //}
-            //    Core.save.enqueueLocation(location);
-            //}
-
+            MelonLogger.Msg($"JoinPlayerMember {__result}");
         }
     }
 
     [HarmonyPatch(typeof(AddCharacterExtension))]
     class PatchScenarioJoinCharacter
     {
-
+        private static bool custom_trigger = false;
+        
+        public static void TriggerCustomJoin(ArchipelagoItem item)
+        {
+            custom_trigger = true;
+            BattlePlayer.ELabel character = (BattlePlayer.ELabel)item.id;
+            bool alreadyJoined = SaveLoadController.Get<SaveDataPlayerTeam>().IsJoinedPlayerMember(character, false);
+            MelonLogger.Msg($"{character} has already joined ? {alreadyJoined}");
+            AddCharacterExtension.ScenarioJoinCharacter(character, false, false);
+        }
+        
         [HarmonyPatch("Accept")]
         [HarmonyPrefix]
         public static bool PreAccept(AddCharacterExtension __instance, int index, bool evaluation)
         {
             
-            bool executeNormalCode = false;
-            //TODO: Add check for option here -> If option not set just return true!
-            if (__instance.CalcOperator == AddCharacterExtension.ECharacterOperator.Join)
-            {
-                //Assign location ID
-                //TODO: For now to only prevent "
-                executeNormalCode = true;
+            //Stop conditions
+            if (!evaluation) { return false; } //Otherwise they can trigger early
+            if(!ModOptions.player_characters && __instance.CalcOperator == AddCharacterExtension.ECharacterOperator.Join)
+            { //If not randomized do normal character joins!
+                return true;
             }
-            else
+
+            GameLocationID gameId = new GameLocationID(index);
+            if (__instance.CalcOperator == AddCharacterExtension.ECharacterOperator.Leave)
             {
-                //Leave has a different Location ID
+                gameId = new GameLocationID(index + 10);
             }
-            if (!evaluation) { return executeNormalCode; } //Otherwise they can trigger early
+            ArchipelagoLocationID archipelagoLocationID = gameId.ToArchipelagoLocation(LocationType.PlayerCharacter);
+            Core.save.enqueueLocation(archipelagoLocationID);
 
-
-
-            //if (CustomEventData.memberToRewardID.TryGetValue(__1, out GameLocationID rewardID))
-            //{
-            //    ArchipelagoLocationID location = ArchipelagoData.GetArchipelagoLocation(rewardID, LocationType.ScenarioReward);
-            //    //if(Core.save.TryGetArchipelagoItem(location, out ArchipelagoItem item))
-            //    //{
-            //    //    if (item.id == Core.ARCHIPELAGO_ITEM_ID && !Core.save.IsLocationChecked(location))
-            //    //    {
-            //    //        Core.archiItemDisplayQueue.Enqueue(item);
-            //    //    }
-            //    //}
-            //    Core.save.enqueueLocation(location);
-            //}
-
-
-        
             //Can not return true since otherwise it checks for current day
-            return executeNormalCode;
+            return false;
         }
 
+        [HarmonyPatch("ScenarioJoinCharacter")]
+        [HarmonyPostfix]
+        public static void PostfixScenarioJoinCharacter(BattlePlayer.ELabel inPlayerID, bool inIsCheckSystem, ref bool inIsNewestDateDay, bool __result)
+        {
+            MelonLogger.Msg($"Post ScenarioJoinCharacter {inPlayerID} => {__result}");
+            if (inPlayerID == BattlePlayer.ELabel.Rindou || inPlayerID == BattlePlayer.ELabel.Fret || inPlayerID == BattlePlayer.ELabel.Minamimoto)
+            {
+                //Replicated equip logic from ScenarioJoinCharacter that does not occur for Rindo, Fret, Minamimoto
+                SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
+                SaveDataBadge saveDataBadges = SaveLoadController.Get<SaveDataBadge>();
 
-        //[HarmonyPatch("ScenarioJoinCharacter")]
-        //[HarmonyPrefix]
-        //public static void PrefixScenarioJoinCharacter(BattlePlayer.ELabel __0, bool __1, ref bool __2)
-        //{
-        //    //Setting it to false doesn't do anything to minamimoto joining
-        //    //This Method does not trigger when replaying w2d7
-        //    //if (Core.DEBUG) { MelonLogger.Msg($"Prefix ScenarioJoinCharacter with playerID {__0} checkSystem {__1} and isNewestDateDay {__2}"); }
-        //    ;
-        //    //__2 = false;
-        //}
+                int equipIndex = SaveLoadController.Get<SaveDataEquip>().GetEquipIndex(inPlayerID);
 
-        //[HarmonyPatch("ScenarioJoinCharacter")]
-        //[HarmonyPostfix]
-        //public static void PostfixScenarioJoinCharacter(BattlePlayer.ELabel __0, bool __1, ref bool __2)
-        //{
+                Il2CppSystem.Collections.Generic.List<SaveDataBadge.IMyBadge> allBadges = saveDataBadges.GetMyBadgeList().ToList();
 
-        //    //if (Core.DEBUG)
-        //    //{
-        //    //    MelonLogger.Msg($"Postfix ScenarioJoinCharacter with playerID {__0} checkSystem {__1} and isNewestDateDay {__2}");
-        //    //}
-        //}
+                //we need to assign a valid badge for each deck
+                for (int deckNumber = 0; deckNumber < 3; deckNumber++)
+                {
+
+                    Il2CppSystem.Collections.Generic.HashSet<PsychicKeys.EName> emptyKeys = new();
+                    Il2CppSystem.Collections.Generic.HashSet<PsychicKeys.EName> godKeys = new();
+
+                    AddCharacterExtension.CreateEmptyKeyAsainnHash(deckNumber, ref emptyKeys, ref godKeys);
+
+                    SaveDataBadge.IMyBadge selectedBadge = AddCharacterExtension.FindEquipBadge(allBadges, emptyKeys, godKeys);
+
+                    if (selectedBadge == null)
+                    {
+                        //MelonLogger.Msg("AddEquipBadge");
+                        selectedBadge = AddCharacterExtension.AddEquipBadge(emptyKeys);
+                    }
+                    //MelonLogger.Msg(selectedBadge.Id);
+                    saveDataEquip.EquipBadge(equipIndex, selectedBadge, deckNumber);
+                }
+            }
+        }
+    }
+
+
+
+    //----------------------------------------------------Battle CutIn
+    [HarmonyPatch(typeof(BattleStartCutinUI))]
+    public static class PatchBattleStartCutinUI
+    {
+        [HarmonyPatch("Initialize")]
+        [HarmonyPrefix]
+        public static void PreInitialize(BattleStartCutinUI __instance, Sprite inNoizeSprite, ref Il2CppReferenceArray<Sprite> inCharaSpriteList, ref Il2CppReferenceArray<Sprite> inCharaShadowSpriteList, BattleSharedParam shareParam)
+        {
+            if (inCharaSpriteList.Length != 1) { return; }
+
+            var regular = inCharaSpriteList[0];
+            var shadow = inCharaShadowSpriteList[0];
+
+            inCharaSpriteList = new Il2CppReferenceArray<Sprite>(2);
+            inCharaShadowSpriteList = new Il2CppReferenceArray<Sprite>(2);
+
+            inCharaSpriteList[0] = regular;
+            inCharaSpriteList[1] = regular;
+
+            inCharaShadowSpriteList[0] = shadow;
+            inCharaShadowSpriteList[1] = shadow;
+        }
     }
 }
