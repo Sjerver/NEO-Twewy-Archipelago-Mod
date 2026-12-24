@@ -224,11 +224,10 @@ namespace NEOTwewyArchipelagoMod
 
                     case LocationType.NoiseDrop:
                     case LocationType.PigDrop:
-                        //Badges can be done normally, count 1 only
-                        //Therfore we cant let everything be handled via receivedItems
-
-                        archipelagoItemCheck = true;
+                        //We can show everything in the drop scroll menu now!
+                        //Therefore now need to show archipelagoItems extra!
                         break;
+
 
                     case LocationType.ShopGood:
                         //Shops can display archi items naturally

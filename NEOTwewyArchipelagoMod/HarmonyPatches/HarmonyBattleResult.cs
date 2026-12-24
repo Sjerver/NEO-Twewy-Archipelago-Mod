@@ -4,7 +4,9 @@ using Il2CppHnLib;
 using Il2CppMaster;
 using Il2CppNoise.Pig;
 using Il2CppSystem;
+using Il2CppUI;
 using Il2CppUI.Battle;
+using Il2CppUI.Controller;
 using Il2CppUI.Shop;
 using Il2CppUI.Utility;
 using MelonLoader;
@@ -13,7 +15,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine.UI;
 using static Il2CppCustomComponents.LinedRectGraphic.LinedRect;
+using static Il2CppUI.Report.UINoiseReport;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
 {
@@ -134,18 +138,6 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             //For now just prevent drops entirely to test
             //#TODO Consider moving this to where calc takes place? So we dont trigger "BLING"
             if (ModOptions.prevent_out_of_logic && !DropRateCalc.DropRateReached(archiLocation)) { return false; }
-
-            //if (Core.save.TryGetArchipelagoItem(archiLocation, out ArchipelagoItem actualItem))
-            //{
-            //    //MelonLogger.Msg($"Now is Badge {badge} from {recordID} on {difficulty} aka {actualItem.locationName}");
-
-            //    if (actualItem.id == Core.ARCHIPELAGO_ITEM_ID && !Core.save.IsLocationChecked(archiLocation))
-            //    {
-            //        Core.archiItemDisplayQueue.Enqueue(actualItem);
-            //    }
-
-
-            //}
             Core.save.enqueueLocation(archiLocation);
             return true;
             
@@ -223,5 +215,180 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
         }
 
+    }
+
+    [HarmonyPatch(typeof(BattleResultDropScrollController))]
+    public static class BattleResultDropScrollControllerPatch
+    {
+
+        public static Dictionary<int, ArchipelagoItem> archiItems = new Dictionary<int, ArchipelagoItem>();
+        
+        [HarmonyPatch("OnAwake")]
+        [HarmonyPostfix]
+        public static void PostOnAwake(BattleResultDropScrollController __instance)
+        {
+            //MelonLogger.Msg("PostOnAwake");
+            archiItems = new Dictionary<int, ArchipelagoItem>();
+            __instance.mDropList = new Il2CppSystem.Collections.Generic.List<BattleResultDropScrollController.DropData>();
+            Dictionary<ArchipelagoItem, System.Tuple<int, bool>> dropDict = new Dictionary<ArchipelagoItem, System.Tuple<int, bool>>();
+            Dictionary<Badge.ELabel, System.Tuple<int, bool>> vanillaDict = new Dictionary<Badge.ELabel, System.Tuple<int, bool>>();
+
+            //Is it a pig fight?
+            PigData pigData = null;
+            List<int> PIG_NOISE_REPORT_ID = [57, 60, 59, 58, 61, 66, 65, 63, 64, 62];
+            PigManager pigManager = PigManager.PigManagerInstance;
+            if (pigManager != null)
+            {
+                 pigData = MasterDataBase<PigData>.Get((int)PigManager.PigManagerInstance.Pigdata.Id);
+            }
+            //Fuya Pig is not in pigData and an exception via "PigLocator.TryGetArchiID of the actual enemy id not the record!
+            bool fuuyaPig = false;
+            if (BattleResultData.Instance.mEnemyDestroyCountTable.ContainsKey(EnemyData.EName.PigGoldFuuya00ED)){
+                fuuyaPig = true;
+            }
+           
+
+            SaveDataRecord saveDataRecord = SaveLoadController.Get<SaveDataRecord>();
+            foreach (BattleDropItemManager.DropItemInfo dropInfo in BattleResultData.Instance.GetDropList())
+            {
+                //MelonLogger.Msg($"DropInfo: {dropInfo.mBadge} {dropInfo.mRecordID} {dropInfo.mRecordDifficulty}");
+                
+                //Is badge collected for the first time?
+                bool isNew = true;
+                Badge badge = MasterDataBase<Badge>.Get((int)dropInfo.mBadge);
+                if (badge == null || saveDataRecord == null) { continue; }
+                AllItems.ELabel mItemId = badge.mItemId;
+                if (saveDataRecord.IsGetItem(mItemId))
+                {
+                    isNew = false;
+                }
+
+                //Assume Noise drop at first
+                GameLocationID gameID = new(dropInfo.mRecordID + dropInfo.mRecordDifficulty * 100);
+                ArchipelagoLocationID archiLocation = gameID.ToArchipelagoLocation(LocationType.NoiseDrop);
+                //Or pig after all?
+                if (fuuyaPig && dropInfo.mRecordID == -1)
+                {
+                    PigLocator.TryGetArchiId(new GameLocationID((int)EnemyData.EName.PigGoldFuuya00ED), out archiLocation);
+                }
+                else if (pigData is not null)
+                {
+                    //if (Core.DEBUG) { MelonLogger.Msg($"PIG detected was Badge {badge} from {recordID} on {difficulty}"); }
+                    gameID = new(pigData.mId);
+                    archiLocation = gameID.ToArchipelagoLocation(LocationType.PigDrop);
+                } else if(dropInfo.mRecordID == -1 && pigData == null) { MelonLogger.Msg("Not Fuuya && Record ID -1 && is not Pig"); continue; }
+
+
+                //If Archipelago Item exists store that
+                if (Core.save.TryGetArchipelagoItem(archiLocation, out ArchipelagoItem item))
+                {
+                    if (dropDict.TryGetValue(item, out System.Tuple<int, bool> pair))
+                    {
+                        System.Tuple<int, bool> newTuple = new System.Tuple<int, bool>(pair.Item1 + 1, pair.Item2);
+                        dropDict[item] = newTuple;
+                    }
+                    else
+                    {
+                        System.Tuple<int, bool> newTuple = new System.Tuple<int, bool>(1, isNew);
+                        dropDict[item] = newTuple;
+                    }
+                }
+                else //Store just what badge we got!
+                {
+                    if (vanillaDict.TryGetValue(dropInfo.mBadge, out System.Tuple<int, bool> pair))
+                    {
+                        System.Tuple<int, bool> newTuple = new System.Tuple<int, bool>(pair.Item1 + 1, pair.Item2);
+                        vanillaDict[dropInfo.mBadge] = newTuple;
+                    }
+                    else
+                    {
+                        System.Tuple<int, bool> newTuple = new System.Tuple<int, bool>(1, isNew);
+                        vanillaDict[dropInfo.mBadge] = newTuple;
+                    }
+                }
+                         
+            }
+            //Iterate through all Archipelago Items and add them to special list!
+            int index = 0;
+            foreach(KeyValuePair<ArchipelagoItem, System.Tuple<int, bool>> pair in dropDict)
+            {
+                Badge.ELabel badgeLabel = (Badge.ELabel)Core.ARCHIPELAGO_ITEM_ID;
+                if(pair.Key.itemType == ItemType.AllItems)
+                {
+                    AllItems item = MasterDataBase<AllItems>.Get((int)pair.Key.id);
+                    if(item.ItemType == ItemConst.EItemType.Badge)
+                    {
+                        badgeLabel = UIUtility.GetBadgeLabel(item);
+                    }
+                }
+                BattleResultDropScrollController.DropData dropData = new BattleResultDropScrollController.DropData(badgeLabel, pair.Value.Item1, pair.Value.Item2);
+                archiItems[index] = pair.Key;
+                index++;
+                //MelonLogger.Msg($"DropData Archipelago: {dropData.Badge} {dropData.Count} {dropData.IsNew}");
+                __instance.mDropList.Add(dropData);
+            }
+            //Add all vanilla badges
+            foreach (KeyValuePair<Badge.ELabel, System.Tuple<int, bool>> pair in vanillaDict)
+            {
+                BattleResultDropScrollController.DropData dropData = new BattleResultDropScrollController.DropData((Badge.ELabel)pair.Key, pair.Value.Item1, pair.Value.Item2);
+                //MelonLogger.Msg($"DropData Non-Archi: {dropData.Badge} {dropData.Count} {dropData.IsNew}");
+                __instance.mDropList.Add(dropData);
+            }
+
+        }
+
+        [HarmonyPatch("UpdateScrollObjectDetail")]
+        [HarmonyPrefix]
+        public static void PreUpdateScrollObjectDetail(BattleResultDropScrollController __instance, UISelectObject obj, int dataID)
+        {
+            //MelonLogger.Msg($"UpdateScrollObjectDetail {dataID}");
+            if (__instance.mDropList.Count > 0 && __instance.mDropList.Count > dataID) {
+                
+                if(archiItems.TryGetValue(dataID, out ArchipelagoItem item))
+                {//If we have an archi item store it
+                    BattleResultDropScrollObjectPatch.current_drop = item;
+                }
+                else
+                {
+                    BattleResultDropScrollObjectPatch.current_drop = null;
+                }
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(BattleResultDropScrollObject))]
+    public static class BattleResultDropScrollObjectPatch
+    {
+        public static ArchipelagoItem current_drop = null;
+
+        [HarmonyPostfix]
+        [HarmonyPatch("SetParam")]
+        public static void PostSetParam(BattleResultDropScrollObject __instance, ItemUIInfo info,bool isAutoExchange,bool isAnimUpdate,BattleResultUI inBase,bool isNew)
+        {
+            //MelonLogger.Msg($"PostSetParam {info}");
+            if (current_drop != null)
+            {
+                //MelonLogger.Msg($"{current_drop}");
+                __instance.SetText("BadgeName", current_drop.name);
+                
+                //Special behaviour for ArchipelagoItems from our game!
+                if (current_drop.IsItemFromOurSlot())
+                {
+                    Image oldImage = __instance.mBadge.mBadgeImage;
+                    IconReplacement.SetCustomSprite(current_drop, oldImage, image => SetImage(__instance, image));
+                    __instance.SetText("No", current_drop.locationName);
+
+                } else
+                {
+                    __instance.SetText("No", current_drop.player);
+                }
+            }
+            current_drop = null;
+        }
+
+        public static void SetImage(BattleResultDropScrollObject __instance, Image image)
+        {
+            __instance.mBadge.mBadgeImage = image;
+        }
     }
 }
