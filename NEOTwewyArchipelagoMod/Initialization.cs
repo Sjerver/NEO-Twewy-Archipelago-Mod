@@ -108,13 +108,22 @@ namespace NEOTwewyArchipelagoMod
                         good.mItem = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
                         
                     }
-
+                    var exchanges = MasterDataBase<GoodsExchange>.Array;
                     if (good.Exchange != GoodsExchange.ELabel.Invalid)
                     { //Multiply items needed for exchanges that you usually do multiple times
-                        var exchanges = MasterDataBase<GoodsExchange>.Array;
-                        for(int i = 0; i < exchanges[(int)good.Exchange].ItemCount.Length; i++)
+                        //MelonLogger.Msg($"Pre loop for {(int)good.Exchange}: ItemCount{exchanges[(int)good.Exchange].ItemCount.Count} Items{exchanges[(int)good.Exchange].mItem.Count}");
+                        for (int i = 0; i < exchanges[(int)good.Exchange].mItem.Count; i++)
                         {
-                            exchanges[(int)good.Exchange].mItemCount[i] *= ExchangeDataManager.GetExchangeMultiplier((int)good.Exchange);
+                            //MelonLogger.Msg($"Start loop for {i}");
+                            int material = (int)exchanges[(int)good.Exchange].mItem[i];
+                            int materialCount = exchanges[(int)good.Exchange].mItemCount[i];
+                            //MelonLogger.Msg($"{i} < {exchanges[(int)good.Exchange].ItemCount.Count}");
+
+                            int newValue = Math.Max(materialCount, ExchangeDataManager.GetExchangeMaterialRequired((int)good.Exchange, material));
+                            newValue *= ExchangeDataManager.GetExchangeMultiplier((int)good.Exchange);
+                            //MelonLogger.Msg($"{(int)good.Exchange} {material}: {materialCount}-> {newValue}");
+                            exchanges[(int)good.Exchange].mItemCount[i] = newValue;
+                            //MelonLogger.Msg($"End loop for {i}");
                         }
                     }
 

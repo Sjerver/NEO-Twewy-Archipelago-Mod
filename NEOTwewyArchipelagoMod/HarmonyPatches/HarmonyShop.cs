@@ -346,12 +346,14 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     {
         private static string INPUT_PATH = "Mods/NeoTwewyArchipelago/Data/exchange_input.json";
         private static string MULTIPLIER_PATH = "Mods/NeoTwewyArchipelago/Data/exchange_multipliers.json";
+        private static string EXCHANGE_PATH = "Mods/NeoTwewyArchipelago/Data/exchange_totals.json";
 
         private static bool __init = false;
 
         //List of item ids that follow special removal rules
         private static Dictionary<int, int> EXCHANGE_MATERIAL_IDS = new() { };
         private static Dictionary<int,int> EXCHANGE_MULTIPLIERS = new() { };
+        private static Dictionary<int, Dictionary<string,int>> EXCHANGES = new() { };
 
         public static bool TryGetExchangeItemMinimalCount(int id, out int count)
         {
@@ -365,6 +367,26 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 return multiplier;
             }
             return 1;
+        }
+
+        public static int GetExchangeMaterialRequired(int exchangeIndex, int itemId)
+        {
+            if (EXCHANGES.TryGetValue(exchangeIndex, out Dictionary<string,int> materials))
+            {
+                foreach(KeyValuePair<string,int> pair in materials)
+                {
+                    int id = NEOTwewyDataManager.item_data[pair.Key].id;
+                    //MelonLogger.Msg($"Compare {itemId} to {pair.Key} {id}");
+                    if(id == itemId)
+                    {
+                        //MelonLogger.Msg($"for {exchangeIndex} {itemId} return {pair.Key} {pair.Value}");
+                        return pair.Value;
+                    }
+                }
+                //MelonLogger.Msg($"for {exchangeIndex} {itemId} return -1 cause code not working yet");
+                return -1;
+            }
+            return -1;
         }
 
         public static void Initialize()
@@ -415,6 +437,25 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 else
                 {
                     MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {MULTIPLIER_PATH}, please make sure you installed the mod correctly!");
+                }
+
+                if (File.Exists(EXCHANGE_PATH))
+                {
+                    string json = File.ReadAllText(EXCHANGE_PATH);
+                    try
+                    {
+                        EXCHANGES = JsonConvert.DeserializeObject<Dictionary<int, Dictionary<string,int>>>(json);
+                    }
+                    catch (Exception e)
+                    {
+                        MelonLogger.Error(e);
+                        MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {EXCHANGE_PATH}, please make sure you installed the mod correctly!");
+                        return;
+                    }
+                }
+                else
+                {
+                    MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red, $"File missing at {EXCHANGE_PATH}, please make sure you installed the mod correctly!");
                 }
 
                 __init = true;
