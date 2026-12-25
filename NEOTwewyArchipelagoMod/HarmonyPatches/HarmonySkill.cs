@@ -244,7 +244,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     {//For "Bon Appetit" we should get the shops name
                         foreach (Shop shop in MasterDataBase<Shop>.Array)
                         {
-                            if (shop.Skill == (Skill.ELabel)skill.Id)
+                            if (shop.Skill == (Skill.ELabel)rewardSkill.Id)
                             {
                                 __instance.SetText("SkillName", $"{TextManager.GetText(rewardSkill.Name)} ({TextManager.GetText(shop.Name)})");
                                 break;

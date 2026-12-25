@@ -37,21 +37,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
                 if(skillTree.mReleaseValue == 0) { continue; }
                 
-                GameLocationID gameLocationID = new GameLocationID(skillTree.Id + 1000);
-                ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
-
-                
-
                 bool relationshipFound = __instance.GetIsRelationshiptData((int)skillTree.Id);
                 bool skillGot = __instance.GetIsSkill(skillTree.mSkill);
                 
                 Shop shop = skillTree.GetShop();
                 SaveDataShop.IBrandInfo brandInfo = saveData.GetBrandInfo(inBrand);
 
-                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { continue; }
-                //else {MelonLogger.Msg($"BrandQuestClear: location {item.locationName} {skillTree.Id} (Shop: {shop.Name}) {shop.mBrand} -> {inBrand} {brandInfo.VipLevel}"); }
-
                 TriggerVIPLocations(inBrand, brandInfo);
+
+
+                GameLocationID gameLocationID = new GameLocationID(skillTree.Id + 1000);
+                ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
 
                 //The checks also do not occur if the "GetIsSkill" is true so we need to do something in that case if location not checked!
 
@@ -112,9 +108,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     outSkillTree = MasterDataBase<SkillTree>.Get(node);
                     bool relationshipFound = __instance.GetIsRelationshiptData(node);
                     bool skillGot = __instance.GetIsSkill(outSkillTree.mSkill);
+                    //MelonLogger.Msg($"For shop {(int)inShop} {relationshipFound} {skillGot}");
 
-                    //We dont actually need to execute the code if the location is not relevant
-                    if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { continue; }
 
                     //Quest done?
                     if (shop.mBrand == Brand.ELabel.NoBrand && outSkillTree.mReleaseValue <= inPurchaseNum)
@@ -147,6 +142,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 //MelonLogger.Msg("No nodes found for this shop in SHOP_TO_NODES mapping, proceeding with normal code execution.");
             }
+            //MelonLogger.Msg(allowNormalCodeExecution);
             return allowNormalCodeExecution;
         }
 
@@ -201,6 +197,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("SetIsRelationshipData")]
         public static bool SetIsRelationshipData(int inIndex, bool inIsSet)
         {
+            //MelonLogger.Msg($"SetIsRelationshipData {inIndex} {inIsSet}");
             //We want to execute real code if we cant find location in seed
             GameLocationID gameLocationID = new GameLocationID(inIndex + 1000);
             ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
@@ -208,9 +205,9 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 if (Core.DEBUG) {
                     MelonLogger.Msg($"SNS {archipelagoLocationID} queued but not a valid location");
                 }
+                //MelonLogger.Msg($"No Archipelago for {inIndex}");
                 return true; 
             }
-
             if (FieldManagerSkillPatch.currentItem >= 0)
             { //An Item currently stored, that we want to give without triggering archipelago
                 FieldManagerSkillPatch.currentItem = -1;
@@ -404,7 +401,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
 
             //Skip custom code if location is not relevant
-            if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
+            //if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
 
             SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)inSkillTreeID);
             
