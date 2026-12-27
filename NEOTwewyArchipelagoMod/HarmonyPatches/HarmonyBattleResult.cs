@@ -136,7 +136,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             ArchipelagoLocationID archiLocation = gameID.ToArchipelagoLocation(LocationType.NoiseDrop);
 
             //For now just prevent drops entirely to test
-            //#TODO Consider moving this to where calc takes place? So we dont trigger "BLING"
+            //#TODO Consider moving this to where calc takes place? So we dont trigger "BLING" LotteryDrop
             if (ModOptions.prevent_out_of_logic && !DropRateCalc.DropRateReached(archiLocation)) { return false; }
             Core.save.enqueueLocation(archiLocation);
             return true;
@@ -228,6 +228,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         public static void PostOnAwake(BattleResultDropScrollController __instance)
         {
             //MelonLogger.Msg("PostOnAwake");
+            UISpriteBankPatch.ResetLoader();
             archiItems = new Dictionary<int, ArchipelagoItem>();
             __instance.mDropList = new Il2CppSystem.Collections.Generic.List<BattleResultDropScrollController.DropData>();
             Dictionary<ArchipelagoItem, System.Tuple<int, bool>> dropDict = new Dictionary<ArchipelagoItem, System.Tuple<int, bool>>();

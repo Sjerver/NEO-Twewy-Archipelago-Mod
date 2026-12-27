@@ -16,6 +16,7 @@ using System.Collections.Concurrent;
 using System.Data;
 using UnityEngine;
 using static Il2CppRootMotion.FinalIK.InteractionObject;
+using static MelonLoader.MelonLogger;
 
 [assembly: MelonInfo(typeof(NEOTwewyArchipelagoMod.Core), "NEOTwewyArchipelagoMod", "0.1.0", "Sjerver", null)]
 [assembly: MelonGame("SQUARE ENIX", "NEO: The World Ends with You")]
@@ -79,6 +80,7 @@ namespace NEOTwewyArchipelagoMod
         public static ConcurrentQueue<ArchipelagoItem> hintQueue = new ConcurrentQueue<ArchipelagoItem>();
 
         //Local storage for current newest day in game
+        //TODO: Obviously needs rework for Day Rando, likely list of unlocked days?
         public static int furthestDayReached = -1;
 
         //The actual client object
@@ -100,6 +102,8 @@ namespace NEOTwewyArchipelagoMod
 
         public static ConcurrentQueue<LogMessage> messageQueue = new ConcurrentQueue<LogMessage>();
         public static string currentMessage = "";
+
+        private static Dictionary<int, Dictionary<int, SaveDataBadge.IMyBadge>> currentEquips = new Dictionary<int, Dictionary<int, SaveDataBadge.IMyBadge>>();
 
         public override void OnInitializeMelon()
         {
@@ -197,9 +201,10 @@ namespace NEOTwewyArchipelagoMod
                     { //If we are to receive items from the client, and have done the work to be able to receive them
 
                         ProcessPendingItems();
-                    }
+                    } 
                 }
 
+                if (DEBUG) { LogEquipment(); }
 
                 if (!initalized && syncState != SyncState.WrongSeed)
                 {//Initialize Values on Load/ Start Save
@@ -230,54 +235,51 @@ namespace NEOTwewyArchipelagoMod
                 }
 
                 //TODO: DO we need to do this every frame?
-                //if (SaveLoadController.Get<SaveDataField>().GetTipsFlag(Tips.ELabel.Tips_0003))
-                //{//Only once we can ensure that we have at least some pins equipped
-                    for (int i = 0; i < alwaysOnFlags.Count; i++)
+                for (int i = 0; i < alwaysOnFlags.Count; i++)
+                {
+                    Scenario.EName flag = alwaysOnFlags[i];
+                    bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
+                    if (currentValue != true)
                     {
-                        Scenario.EName flag = alwaysOnFlags[i];
-                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
-                        if (currentValue != true)
+                        SaveLoadController.Get<SaveDataField>().SetScenarioFlag(flag, true);
+                        //MelonLogger.Msg($"Set {flag} to true");
+                    }
+                }
+                for (int i = 0; i < alwaysOnTips.Count; i++)
+                {
+                    bool currentValue = SaveLoadController.Get<SaveDataField>().GetTipsFlag(alwaysOnTips[i]);
+                    if (currentValue != true)
+                    {
+                        SaveLoadController.Get<SaveDataField>().SetTipsFlag(alwaysOnTips[i], true);
+                    }  
+                }
+                for (int i = 0; i < alwaysOffFlags.Count; i++)
+                {
+                    Scenario.EName flag = alwaysOffFlags[i];
+                    bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
+                    if (currentValue != false)
+                    {
+                        SaveLoadController.Get<SaveDataField>().SetScenarioFlag(flag, false);
+                        //MelonLogger.Msg($"Set {flag} to false");
+                    }
+                }
+                foreach(KeyValuePair<int, Scenario.EName> pair in questReadyFlags)
+                {
+                    //GameLocationID gameID = new GameLocationID(pair.Key);
+                    ArchipelagoLocationID locationID = new ArchipelagoLocationID(pair.Key);
+                    if(save.TryGetArchipelagoItem(locationID, out ArchipelagoItem item))
+                    {//Location exists for us
+                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(pair.Value);
+                        if (save.IsLocationChecked(locationID) && !currentValue)
                         {
-                            SaveLoadController.Get<SaveDataField>().SetScenarioFlag(flag, true);
-                            //MelonLogger.Msg($"Set {flag} to true");
+                            SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, true);
+                        }
+                        else if(!save.IsLocationChecked(locationID) && currentValue)
+                        {
+                            SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, false);
                         }
                     }
-                    for (int i = 0; i < alwaysOnTips.Count; i++)
-                    {
-                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetTipsFlag(alwaysOnTips[i]);
-                        if (currentValue != true)
-                        {
-                            SaveLoadController.Get<SaveDataField>().SetTipsFlag(alwaysOnTips[i], true);
-                        }  
-                    }
-                    for (int i = 0; i < alwaysOffFlags.Count; i++)
-                    {
-                        Scenario.EName flag = alwaysOffFlags[i];
-                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
-                        if (currentValue != false)
-                        {
-                            SaveLoadController.Get<SaveDataField>().SetScenarioFlag(flag, false);
-                            //MelonLogger.Msg($"Set {flag} to false");
-                        }
-                    }
-                    foreach(KeyValuePair<int, Scenario.EName> pair in questReadyFlags)
-                    {
-                        //GameLocationID gameID = new GameLocationID(pair.Key);
-                        ArchipelagoLocationID locationID = new ArchipelagoLocationID(pair.Key);
-                        if(save.TryGetArchipelagoItem(locationID, out ArchipelagoItem item))
-                        {//Location exists for us
-                            bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(pair.Value);
-                            if (save.IsLocationChecked(locationID) && !currentValue)
-                            {
-                                SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, true);
-                            }
-                            else if(!save.IsLocationChecked(locationID) && currentValue)
-                            {
-                                SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, false);
-                            }
-                        }
-                    }
-                //}
+                }
 
                 rewardSafety.safeStatusCheck();
                 if (save.getRewardQueueSize() > 0 && !processingArchiItem)
@@ -328,7 +330,8 @@ namespace NEOTwewyArchipelagoMod
 
                 //FieldManagerSkillPatch.ReserveSkillTreeCustom(73);
                 //SphereRewardGet.CustomRewardGet(new QueuedReward(60000+41, ItemType.Skill));
-                SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-41, true);
+                SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-50, false);
+                SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-51, false);
 
             }
             if (DEBUG && Input.GetKeyDown(KeyCode.F7))
@@ -787,6 +790,91 @@ namespace NEOTwewyArchipelagoMod
         {
             //MelonLogger.Msg("Archipelago dialog ended");
             FieldManager.Instance.CallReserveAutoSave();
+        }
+
+        private static void LogEquipment()
+        {
+            SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
+            if (currentEquips.Count > 0)
+            {
+                for (int deck = 0; deck < 3; deck++)
+                {
+                    for (int slot = 0; slot < 6; slot++)
+                    {
+                        if (currentEquips[deck][slot] != saveDataEquip.GetEquipBadge(slot, deck))
+                        {
+                            string total = $"Deck {deck}, Slot {slot}: ";
+                            string oldBadge = "";
+                            string newBadge = "";
+
+
+                            var badge = saveDataEquip.GetEquipBadge(slot, deck);
+
+
+                            if (badge == null)
+                            {
+                                newBadge += "NULL\n";
+                            }
+                            else
+                            {
+                                newBadge += $"Badge ID {badge.Id}";
+                                if (badge.Id != Badge.ELabel.Invalid)
+                                {
+                                    Badge realBadge = MasterDataBase<Badge>.Get((int)badge.Id);
+
+                                    if (realBadge != null)
+                                    {
+                                        string name = TextManager.GetText(realBadge.ItemName);
+                                        newBadge += $" - Badge: {name}";
+                                    }
+                                    else
+                                    {
+                                        newBadge += " - Master Badge not found";
+                                    }
+                                }
+                            }
+
+                            if (currentEquips[deck][slot] == null)
+                            {
+                                oldBadge += "NULL\n";
+                            }
+                            else
+                            {
+                                oldBadge += $"Badge ID {currentEquips[deck][slot].Id}";
+                                if (badge.Id != Badge.ELabel.Invalid)
+                                {
+                                    Badge realBadge = MasterDataBase<Badge>.Get((int)currentEquips[deck][slot].Id);
+
+                                    if (realBadge != null)
+                                    {
+                                        string name = TextManager.GetText(realBadge.ItemName);
+                                        oldBadge += $" - Badge: {name}";
+                                    }
+                                    else
+                                    {
+                                        oldBadge += " - Master Badge not found";
+                                    }
+                                }
+                            }
+                            total += oldBadge + "\n => " + newBadge;
+                            currentEquips[deck][slot] = saveDataEquip.GetEquipBadge(slot, deck);
+                            //MelonLogger.Msg(total);
+                        }
+
+                    }
+                }
+            }
+            else
+            {
+                for (int deck = 0; deck < 3; deck++)
+                {
+                    currentEquips[deck] = new Dictionary<int, SaveDataBadge.IMyBadge>();
+                    for (int slot = 0; slot < 6; slot++)
+                    {
+                        currentEquips[deck][slot] = saveDataEquip.GetEquipBadge(slot, deck);
+                    }
+                }
+            }
         }
 
     }

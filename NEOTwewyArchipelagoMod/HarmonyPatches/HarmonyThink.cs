@@ -210,15 +210,50 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     //    bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
                     //    __instance.mText.text += $"{flag} = {currentValue}" + "\n";
                     //}
-                    int memberCount = SaveLoadController.Get<SaveDataPlayerTeam>().GetMemberCount();
-                    __instance.mText.text += $"{memberCount}";
-                    int iVar14 = 0;
-                    do
+                    //int memberCount = SaveLoadController.Get<SaveDataPlayerTeam>().GetMemberCount();
+                    //__instance.mText.text += $"{memberCount}";
+                    //int iVar14 = 0;
+                    //do
+                    //{
+                    //    SaveDataPlayerTeam.IPlayerData playerData = SaveLoadController.Get<SaveDataPlayerTeam>().GetTeamMenuPlayer(iVar14);
+                    //    MelonLogger.Msg(playerData.PlayerId);
+                    //    iVar14 = iVar14 + 1;
+                    //} while (iVar14 < memberCount);
+                    SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
+                    for (int deck = 0; deck < 3; deck++)
                     {
-                        SaveDataPlayerTeam.IPlayerData playerData = SaveLoadController.Get<SaveDataPlayerTeam>().GetTeamMenuPlayer(iVar14);
-                        MelonLogger.Msg(playerData.PlayerId);
-                        iVar14 = iVar14 + 1;
-                    } while (iVar14 < memberCount);
+                        for (int slot = 0; slot < 6; slot++)
+                        {
+                            var badge = saveDataEquip.GetEquipBadge(slot, deck);
+
+                            __instance.mText.text += $"Deck {deck}, Slot {slot}: ";
+
+                            if (badge == null)
+                            {
+                                __instance.mText.text += "NULL\n";
+                                continue;
+                            }
+
+                            __instance.mText.text += $"Badge ID {badge.Id}";
+
+                            if (badge.Id != Badge.ELabel.Invalid)
+                            {
+                                Badge realBadge = MasterDataBase<Badge>.Get((int)badge.Id);
+
+                                if (realBadge != null)
+                                {
+                                    string name = TextManager.GetText(realBadge.ItemName);
+                                    __instance.mText.text += $" - Badge: {name}";
+                                }
+                                else
+                                {
+                                    __instance.mText.text += " - Master Badge not found";
+                                }
+                            }
+
+                            __instance.mText.text += "\n";
+                        }
+                    }
                 }
             }
         }

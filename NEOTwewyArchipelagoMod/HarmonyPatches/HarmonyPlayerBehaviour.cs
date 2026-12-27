@@ -6,6 +6,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppMaster;
 using Il2CppScenario;
 using Il2CppSystem.Linq;
+using Il2CppUI.Utility;
 using MelonLoader;
 using System;
 using System.Collections.Generic;
@@ -28,21 +29,19 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPostfix]
         public static void PostJoinPlayerMember(BattlePlayer.ELabel playerID, bool __result)
         {
-            MelonLogger.Msg($"JoinPlayerMember {__result}");
+            //MelonLogger.Msg($"JoinPlayerMember {__result}");
         }
     }
 
     [HarmonyPatch(typeof(AddCharacterExtension))]
     class PatchScenarioJoinCharacter
     {
-        private static bool custom_trigger = false;
         
         public static void TriggerCustomJoin(ArchipelagoItem item)
         {
-            custom_trigger = true;
             BattlePlayer.ELabel character = (BattlePlayer.ELabel)item.id;
             bool alreadyJoined = SaveLoadController.Get<SaveDataPlayerTeam>().IsJoinedPlayerMember(character, false);
-            MelonLogger.Msg($"{character} has already joined ? {alreadyJoined}");
+            //MelonLogger.Msg($"{character} has already joined ? {alreadyJoined}");
             AddCharacterExtension.ScenarioJoinCharacter(character, false, false);
         }
         
@@ -74,7 +73,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPostfix]
         public static void PostfixScenarioJoinCharacter(BattlePlayer.ELabel inPlayerID, bool inIsCheckSystem, ref bool inIsNewestDateDay, bool __result)
         {
-            MelonLogger.Msg($"Post ScenarioJoinCharacter {inPlayerID} => {__result}");
+            //MelonLogger.Msg($"Post ScenarioJoinCharacter {inPlayerID} => {__result}");
             if (inPlayerID == BattlePlayer.ELabel.Rindou || inPlayerID == BattlePlayer.ELabel.Fret || inPlayerID == BattlePlayer.ELabel.Minamimoto)
             {
                 //Replicated equip logic from ScenarioJoinCharacter that does not occur for Rindo, Fret, Minamimoto
@@ -101,10 +100,16 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                         //MelonLogger.Msg("AddEquipBadge");
                         selectedBadge = AddCharacterExtension.AddEquipBadge(emptyKeys);
                     }
-                    //MelonLogger.Msg(selectedBadge.Id);
-                    saveDataEquip.EquipBadge(equipIndex, selectedBadge, deckNumber);
+                    if(selectedBadge.GetMaster().PsychicKey == PsychicKeys.EName.Invalid)
+                    {
+                        MelonLogger.Error($"Selected Badge {TextManager.GetText(selectedBadge.GetMaster().ItemName)}");
+                        return;
+                    }
+                    bool badgeGotEquipped = saveDataEquip.EquipBadge(equipIndex, selectedBadge, deckNumber);
+                    string badgeName = TextManager.GetText(selectedBadge.GetMaster().ItemName);
+                    MelonLogger.Msg($"EquipBadge({equipIndex}, {selectedBadge.Id} {deckNumber}) => {badgeGotEquipped}");
                 }
-            }
+            } 
         }
     }
 

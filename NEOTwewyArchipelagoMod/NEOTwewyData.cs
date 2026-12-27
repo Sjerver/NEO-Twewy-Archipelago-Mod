@@ -1153,6 +1153,9 @@ namespace NEOTwewyArchipelagoMod
                 case "AllSlotsBrand":
                     return new AllSlotsBrand(Convert.ToString(token["brand"]));
 
+                case "HasEvent":
+                    return new True_();
+
                 default:
                     MelonLogger.Error($"No implementation for rule {ruleName}");
                     return new True_();

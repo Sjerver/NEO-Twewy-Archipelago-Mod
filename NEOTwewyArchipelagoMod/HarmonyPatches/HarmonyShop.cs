@@ -119,41 +119,73 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("Initialize")]
         public static void Initialize(ShopBuySaleDialog __instance, int price,ref int maxCount, bool isSale)
         {
+            int newMaxCount = maxCount;
             if (ShopDescriptionControllerPatch.CurrentShopGoods != null && !isSale)
             {//Do we have a current shop good saved and is the maxCount 0
                 //MelonLogger.Msg($"Purchase Mode {maxCount}");
                 int timesBoughtGood = SaveLoadController.Get<SaveDataShop>().GetShopGoodsExchanges((ShopGoods.ELabel)ShopDescriptionControllerPatch.CurrentShopGoods.Id);
                 int itemCountNow = ShopDescriptionControllerPatch.CurrentShopGoods.GetItemCountNow();
-                maxCount = Math.Max(0, itemCountNow - timesBoughtGood);
+                newMaxCount = Math.Max(0, itemCountNow - timesBoughtGood);
 
             } else if (ShopDescriptionControllerPatch.CurrentItemInfo != null)
             {//How many can we sell if the item is an exchange item?
                 //MelonLogger.Msg($"SellMode {maxCount} {ShopDescriptionControllerPatch.CurrentItemInfo.GetItemNameText()}");
                 int itemId = (int)ShopDescriptionControllerPatch.CurrentItemInfo.AllItems.Id;
-                if (ExchangeDataManager.TryGetExchangeItemMinimalCount(itemId, out int count))
+                AllItems allitem = ShopDescriptionControllerPatch.CurrentItemInfo.AllItems;
+                Badge badge = ShopDescriptionControllerPatch.CurrentItemInfo.GetBadge();
+
+                SaveDataBadge saveData = SaveLoadController.Get<SaveDataBadge>();
+                int currentBadgeCount = saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id];
+                
+                //How many are equipped
+                SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
+                SaveDataBadge.IMyBadge myBadge = ShopDescriptionControllerPatch.CurrentItemInfo.mSaveBadge;
+                //Always Invalid because this itemInfo doesnt know only the one in the scrollObject
+                //MelonLogger.Msg(saveDataEquip.GetEquipBadgeDeck(myBadge));
+
+                for (int deck = 0; deck < 3; deck++)
+                {
+                    for (int slot = 0; slot < 6; slot++)
+                    {
+                        myBadge = saveDataEquip.GetEquipBadge(slot, deck);
+                        if (myBadge == null || badge == null)
+                        {
+                            continue;
+                        }
+                        if(myBadge.Id == (Badge.ELabel)badge.Id)
+                        {
+                            //Reduce count for every equipped instance
+                            //MelonLogger.Msg($"Reduce Deck {currentBadgeCount} {-1} => {Math.Max(0, currentBadgeCount - 1)}");
+                            currentBadgeCount = Math.Max(0, currentBadgeCount - 1);
+                        }
+                    }
+                }
+                newMaxCount = Math.Max(0, currentBadgeCount);
+
+
+                if (ExchangeDataManager.TryGetExchangeItemMinimalCount(itemId, out int countNeeded))
                 { //Only badges ever needed for Exchange input
-                    SaveDataBadge saveData = SaveLoadController.Get<SaveDataBadge>();
-                    AllItems allitem = ShopDescriptionControllerPatch.CurrentItemInfo.AllItems;
-                    //MelonLogger.Msg($"{saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id]} - {count}");
-                    maxCount =Math.Max(0, saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id]- count);
+
+                    //MelonLogger.Msg($"Reduce Exchange {currentBadgeCount} {countNeeded} => {Math.Max(0, currentBadgeCount - countNeeded)}");
+                    newMaxCount = Math.Max(0, currentBadgeCount - countNeeded);
                 } else
                 { //How many can we sell if it is not an exchange item
-                    SaveDataBadge saveData = SaveLoadController.Get<SaveDataBadge>();
-                    AllItems allitem = ShopDescriptionControllerPatch.CurrentItemInfo.AllItems;
-                    Badge badge = ShopDescriptionControllerPatch.CurrentItemInfo.GetBadge();
+                    
                     if (badge is not null)
                     {
                         bool gotName = NEOTwewyDataManager.TryGetName((int)badge.ItemId, ItemType.AllItems, out string name);
                         if (ModOptions.pin_classification.TryGetValue(name, out int classification))
                         {
-                            maxCount = Math.Max(0, saveData.mBadgeKindCountList[(int)UIUtility.GetBadge(allitem).Id] - count);
+                            //MelonLogger.Msg($"Reduce Prog {currentBadgeCount} {-1} => {Math.Max(0, currentBadgeCount - 1)}");
+                            newMaxCount = Math.Max(0, currentBadgeCount - 1);
                         }
                     }
                     
                 }
                 
             }
-            //MelonLogger.Msg($"New Count {maxCount}");
+            MelonLogger.Msg($"{maxCount} => {newMaxCount}");
+            maxCount = newMaxCount;
             //MelonLogger.Msg($"ShopBuySaleDialog Initialize price={price} max={maxCount} sale={isSale}");
         }
     }

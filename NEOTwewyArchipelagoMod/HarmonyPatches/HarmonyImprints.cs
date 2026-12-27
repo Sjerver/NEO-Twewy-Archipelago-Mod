@@ -53,7 +53,6 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
     [HarmonyPatch(typeof(ScenarioIndexKindExtensions))]
     public static class EvaluateImprintKeyword
-    //Both of these always trigger even if Node is already met / relationship established, which is what we need
     {
         [HarmonyPrefix]
         [HarmonyPatch("Evaluate")]
@@ -83,6 +82,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPrefix]
         public static bool PreSequenceImprintGetIn(ReaperSnsUI __instance)
         {
+            //This is the one triggered by dive / sns right?
             ImprintKeyword keyword = MasterDataBase<ImprintKeyword>.Get((int)__instance.mGetKeywordID);
             //MelonLogger.Msg($"Seqeunce Prevent {TextManager.GetText(keyword.mKeyword)}");
 
