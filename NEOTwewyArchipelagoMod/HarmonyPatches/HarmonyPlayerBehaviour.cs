@@ -107,7 +107,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     }
                     bool badgeGotEquipped = saveDataEquip.EquipBadge(equipIndex, selectedBadge, deckNumber);
                     string badgeName = TextManager.GetText(selectedBadge.GetMaster().ItemName);
-                    MelonLogger.Msg($"EquipBadge({equipIndex}, {selectedBadge.Id} {deckNumber}) => {badgeGotEquipped}");
+                    //MelonLogger.Msg($"EquipBadge({equipIndex}, {selectedBadge.Id} {deckNumber}) => {badgeGotEquipped}");
                 }
             } 
         }

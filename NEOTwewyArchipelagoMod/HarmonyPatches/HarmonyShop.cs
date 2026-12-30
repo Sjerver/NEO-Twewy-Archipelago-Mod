@@ -184,7 +184,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 }
                 
             }
-            MelonLogger.Msg($"{maxCount} => {newMaxCount}");
+            //MelonLogger.Msg($"{maxCount} => {newMaxCount}");
             maxCount = newMaxCount;
             //MelonLogger.Msg($"ShopBuySaleDialog Initialize price={price} max={maxCount} sale={isSale}");
         }

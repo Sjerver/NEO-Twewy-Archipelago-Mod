@@ -26,12 +26,35 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         //Item of the currently to open dialogGetUI
         public static ArchipelagoItem currentItem = null;
 
+        public static void ArchiItemGetDialog(ArchipelagoItem item , Il2CppSystem.Action onUIEndEvent, Il2CppSystem.Action<DialogGetUI> onEnded)
+        {
+            long item_id = item.id;
+            if (item.itemType == ItemType.PlayerCharacter)
+            { //Trigger here because of safety
+                item_id = Core.ARCHIPELAGO_ITEM_ID;
+            }
+
+            currentItem = item;
+            int num = 1;
+
+            DialogGetUI.OpenItemGetDialog(
+                    (AllItems.ELabel)item_id,
+                    num,
+                    onUIEndEvent,
+                    onEnded
+                );
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch("OpenItemGetDialog")]
         public static void PreItemGetDialog(AllItems.ELabel itemID, ref int num, Il2CppSystem.Action onUIEndEvent, Il2CppSystem.Action<DialogGetUI> onEnded)
         {
             //MelonLogger.Msg($"OpenItemGetDialog {currentItem}");
-            if (num < 0) //&& (long)itemID == Core.ARCHIPELAGO_ITEM_ID
+            if (currentItem != null && num > 0)
+            {
+                return;
+            }
+            else if (num < 0) //&& (long)itemID == Core.ARCHIPELAGO_ITEM_ID
             {
                 //MelonLogger.Msg($"Received location {-(num)} as Archipelago Item dialogue");  
                 ArchipelagoLocationID locationID = new ArchipelagoLocationID(-(num));

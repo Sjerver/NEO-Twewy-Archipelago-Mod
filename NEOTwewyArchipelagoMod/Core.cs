@@ -735,11 +735,7 @@ namespace NEOTwewyArchipelagoMod
             ArchipelagoItem item = archiItemDisplayQueue.Dequeue();
 
             long item_id = item.id;
-            if (item.itemType == ItemType.PlayerCharacter)
-            { //Trigger here because of safety
-                PatchScenarioJoinCharacter.TriggerCustomJoin(item);
-                item_id = ARCHIPELAGO_ITEM_ID;
-            }
+            
 
             //MelonLogger.Msg($"Archipelago dialog open call for {item.name} {item.id} {item.itemType} from {item.locationName}");
             if (item.itemType == ItemType.VIP)
@@ -757,9 +753,17 @@ namespace NEOTwewyArchipelagoMod
                     DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(OnArchipelagoUIEnd),
                     DelegateSupport.ConvertDelegate<Il2CppSystem.Action<DialogGetUI>>(OnArchipelagoDialogEnded)
                     );
+            } else if(item.itemType == ItemType.PlayerCharacter)
+            {
+                PatchScenarioJoinCharacter.TriggerCustomJoin(item);
+                PatchDialogGetUI.ArchiItemGetDialog(
+                    item, 
+                    DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(OnArchipelagoUIEnd),
+                    DelegateSupport.ConvertDelegate<Il2CppSystem.Action<DialogGetUI>>(OnArchipelagoDialogEnded)
+                );
             }
             else
-            {
+            { //This can only handle items from our locations!
                 DialogGetUI.OpenItemGetDialog(
                     (AllItems.ELabel)item_id,
                     -((int)item.locationID.Value), //Gets passed as negative location value to distinguish it from "real" item
