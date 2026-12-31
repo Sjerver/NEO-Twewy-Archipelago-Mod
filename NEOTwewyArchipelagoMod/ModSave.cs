@@ -309,6 +309,13 @@ namespace NEOTwewyArchipelagoMod
             Save();
         }
 
+        public void RemoveCheckedLocation(ArchipelagoLocationID location)
+        {
+            if (Core.syncState == SyncState.WrongSeed) { return; }
+            Data.checkedLocations.Remove(location);
+            Save();
+        }
+
         public bool IsLocationChecked(ArchipelagoLocationID location)
         {
             return Data.checkedLocations.Contains(location);

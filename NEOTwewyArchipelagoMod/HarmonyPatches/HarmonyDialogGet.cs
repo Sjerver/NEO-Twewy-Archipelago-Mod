@@ -2,6 +2,7 @@
 using Il2Cpp;
 using Il2CppCriAtomDebugDetail;
 using Il2CppCysharp.Text;
+using Il2CppInterop.Runtime;
 using Il2CppMaster;
 using Il2CppSystem;
 using Il2CppSystem.Linq;

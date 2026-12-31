@@ -59,16 +59,6 @@ namespace NEOTwewyArchipelagoMod
             Scenario.EName.System_Battle_DisableBadgeDrop
         };
 
-        public static Dictionary<int, Scenario.EName> questReadyFlags = new Dictionary<int, Scenario.EName>()
-        {
-            {1140055, Scenario.EName.quest_scenario_sub02_ready},  //"W1D4 - Eiji Oji Quest (FP)"
-            {1140065, Scenario.EName.quest_scenario_sub04_ready}, //"W1D4 - The Don Quest (FP)"
-            {1150095, Scenario.EName.quest_scenario_sub05_ready}, //"W1D5 - The Don Quest (FP)"
-
-            //{"W2D1 Wallet Woes", Scenario.EName.quest_scenario_sub07_ready},
-            //{"W2D5 - A Prince possessed", Scenario.EName.quest_scenario_sub14_ready},
-        };
-
         //Current save object
         public static ModSave save = new ModSave();
 
@@ -204,7 +194,7 @@ namespace NEOTwewyArchipelagoMod
                     } 
                 }
 
-                if (DEBUG) { LogEquipment(); }
+                //if (DEBUG) { LogEquipment(); }
 
                 if (!initalized && syncState != SyncState.WrongSeed)
                 {//Initialize Values on Load/ Start Save
@@ -263,23 +253,6 @@ namespace NEOTwewyArchipelagoMod
                         //MelonLogger.Msg($"Set {flag} to false");
                     }
                 }
-                foreach(KeyValuePair<int, Scenario.EName> pair in questReadyFlags)
-                {
-                    //GameLocationID gameID = new GameLocationID(pair.Key);
-                    ArchipelagoLocationID locationID = new ArchipelagoLocationID(pair.Key);
-                    if(save.TryGetArchipelagoItem(locationID, out ArchipelagoItem item))
-                    {//Location exists for us
-                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(pair.Value);
-                        if (save.IsLocationChecked(locationID) && !currentValue)
-                        {
-                            SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, true);
-                        }
-                        else if(!save.IsLocationChecked(locationID) && currentValue)
-                        {
-                            SaveLoadController.Get<SaveDataField>().SetScenarioFlag(pair.Value, false);
-                        }
-                    }
-                }
 
                 rewardSafety.safeStatusCheck();
                 if (save.getRewardQueueSize() > 0 && !processingArchiItem)
@@ -330,15 +303,18 @@ namespace NEOTwewyArchipelagoMod
 
                 //FieldManagerSkillPatch.ReserveSkillTreeCustom(73);
                 //SphereRewardGet.CustomRewardGet(new QueuedReward(60000+41, ItemType.Skill));
-                SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-50, false);
-                SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-51, false);
+                //SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-50, false);
+                //SaveLoadController.Get<SaveDataSkill>().SetIsSkillData(-51, false);
+                //Core.save.addCheckedLocation(new ArchipelagoLocationID(1140065));
 
             }
             if (DEBUG && Input.GetKeyDown(KeyCode.F7))
             {
                 MelonLogger.Msg("F7 pressed");
 
-                FieldManagerSkillPatch.ReserveSkillTreeCustom(66);
+                FieldManagerSkillPatch.ReserveSkillTreeCustom(28);
+                //SaveLoadController.Get<SaveDataField>().SetScenarioFlag(Scenario.EName.quest_scenario_sub04_ready, false);
+                //Core.save.RemoveCheckedLocation(new ArchipelagoLocationID(1140065));
 
             }
 
@@ -798,6 +774,7 @@ namespace NEOTwewyArchipelagoMod
 
         private static void LogEquipment()
         {
+            //TODO: There are errors here unfortunately???
             SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
             if (currentEquips.Count > 0)
             {

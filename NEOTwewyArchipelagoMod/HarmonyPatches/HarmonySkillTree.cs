@@ -394,7 +394,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     {
         [HarmonyPrefix]
         [HarmonyPatch("GetLineStatus")]
-        public static bool PreGetLineStatus(SkillTree.ELabel inSkillTreeID,ref FieldSkillTreeData.ELineStatus __result, bool inCurrentDayStatus = false)
+        public static bool PreGetLineStatus(SkillTree.ELabel inSkillTreeID, ref FieldSkillTreeData.ELineStatus __result, bool inCurrentDayStatus = false)
         {
             //Get Relationship Location
             GameLocationID gameLocationID = new GameLocationID((int)inSkillTreeID + 1000);
@@ -404,16 +404,24 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             //if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
 
             SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)inSkillTreeID);
-            
-            if((int)skillTree.ConnectDay > Core.furthestDayReached)
+
+            if ((int)skillTree.ConnectDay > Core.furthestDayReached)
             { //Should not be connected, therfore we set it custom so it ignores the relationship that may be established
                 __result = FieldSkillTreeData.ELineStatus.NotConnect;
                 return false;
-            } else
+            }
+            else
             {
                 return true;
-            }     
+            }
         }
+
+        //[HarmonyPostfix]
+        //[HarmonyPatch("GetLineStatus")]
+        //public static void PostGetLineStatus(SkillTree.ELabel inSkillTreeID, ref FieldSkillTreeData.ELineStatus __result, bool inCurrentDayStatus = false)
+        //{
+        //    MelonLogger.Msg($"{inSkillTreeID} => {__result}");
+        //}
     }
 
 

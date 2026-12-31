@@ -205,11 +205,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 else if(messageType == "flags" && Core.FLAG_VIEW)
                 {
                     __instance.mText.text = "";
-                    //foreach (Scenario.EName flag in Core.questReadyFlags.Values)
-                    //{
-                    //    bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
-                    //    __instance.mText.text += $"{flag} = {currentValue}" + "\n";
-                    //}
+                    foreach (Scenario.EName flag in Core.questReadyFlags.Values)
+                    {
+                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
+                        __instance.mText.text += $"{flag} = {currentValue}" + "\n";
+                    }
+
                     //int memberCount = SaveLoadController.Get<SaveDataPlayerTeam>().GetMemberCount();
                     //__instance.mText.text += $"{memberCount}";
                     //int iVar14 = 0;
@@ -219,41 +220,42 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     //    MelonLogger.Msg(playerData.PlayerId);
                     //    iVar14 = iVar14 + 1;
                     //} while (iVar14 < memberCount);
-                    SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
-                    for (int deck = 0; deck < 3; deck++)
-                    {
-                        for (int slot = 0; slot < 6; slot++)
-                        {
-                            var badge = saveDataEquip.GetEquipBadge(slot, deck);
 
-                            __instance.mText.text += $"Deck {deck}, Slot {slot}: ";
+                    //SaveDataEquip saveDataEquip = SaveLoadController.Get<SaveDataEquip>();
+                    //for (int deck = 0; deck < 3; deck++)
+                    //{
+                    //    for (int slot = 0; slot < 6; slot++)
+                    //    {
+                    //        var badge = saveDataEquip.GetEquipBadge(slot, deck);
 
-                            if (badge == null)
-                            {
-                                __instance.mText.text += "NULL\n";
-                                continue;
-                            }
+                    //        __instance.mText.text += $"Deck {deck}, Slot {slot}: ";
 
-                            __instance.mText.text += $"Badge ID {badge.Id}";
+                    //        if (badge == null)
+                    //        {
+                    //            __instance.mText.text += "NULL\n";
+                    //            continue;
+                    //        }
 
-                            if (badge.Id != Badge.ELabel.Invalid)
-                            {
-                                Badge realBadge = MasterDataBase<Badge>.Get((int)badge.Id);
+                    //        __instance.mText.text += $"Badge ID {badge.Id}";
 
-                                if (realBadge != null)
-                                {
-                                    string name = TextManager.GetText(realBadge.ItemName);
-                                    __instance.mText.text += $" - Badge: {name}";
-                                }
-                                else
-                                {
-                                    __instance.mText.text += " - Master Badge not found";
-                                }
-                            }
+                    //        if (badge.Id != Badge.ELabel.Invalid)
+                    //        {
+                    //            Badge realBadge = MasterDataBase<Badge>.Get((int)badge.Id);
 
-                            __instance.mText.text += "\n";
-                        }
-                    }
+                    //            if (realBadge != null)
+                    //            {
+                    //                string name = TextManager.GetText(realBadge.ItemName);
+                    //                __instance.mText.text += $" - Badge: {name}";
+                    //            }
+                    //            else
+                    //            {
+                    //                __instance.mText.text += " - Master Badge not found";
+                    //            }
+                    //        }
+
+                    //        __instance.mText.text += "\n";
+                    //    }
+                    //}
                 }
             }
         }
