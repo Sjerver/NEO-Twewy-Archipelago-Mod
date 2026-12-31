@@ -205,11 +205,11 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 else if(messageType == "flags" && Core.FLAG_VIEW)
                 {
                     __instance.mText.text = "";
-                    foreach (Scenario.EName flag in Core.questReadyFlags.Values)
-                    {
-                        bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
-                        __instance.mText.text += $"{flag} = {currentValue}" + "\n";
-                    }
+                    //foreach (Scenario.EName flag in Core.questReadyFlags.Values)
+                    //{
+                    //    bool currentValue = SaveLoadController.Get<SaveDataField>().GetScenarioFlag(flag);
+                    //    __instance.mText.text += $"{flag} = {currentValue}" + "\n";
+                    //}
 
                     //int memberCount = SaveLoadController.Get<SaveDataPlayerTeam>().GetMemberCount();
                     //__instance.mText.text += $"{memberCount}";
