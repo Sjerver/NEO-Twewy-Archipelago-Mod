@@ -81,7 +81,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 GameLocationID gameLocationID = new GameLocationID(inIndex);
                 ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.Skill);
-                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
+                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) {
+                    if (Core.DEBUG)
+                    {
+                        MelonLogger.Msg($"Skill {archipelagoLocationID} queued but not a valid location");
+                    }
+                    return true; }
 
                 //MelonLogger.Msg($"SetIsSkillData Archipelago {item.locationName} {inIndex} ");
                 Core.save.enqueueLocation(archipelagoLocationID);
@@ -229,6 +234,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                 {
                     archipelagoLocationID.CreateHint();
                 }
+                __instance.SetText("SkillName", item.name);
+                __instance.SetText("SkillDetails", item.description);
 
                 if (item.itemType == ItemType.Skill)
                 {
@@ -237,33 +244,13 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     {//For "Bon Appetit" we should get the shops name
                         foreach (Shop shop in MasterDataBase<Shop>.Array)
                         {
-                            if (shop.Skill == (Skill.ELabel)skill.Id)
+                            if (shop.Skill == (Skill.ELabel)rewardSkill.Id)
                             {
-                                __instance.SetText("SkillName", $"{TextManager.GetText(skill.Name)} ({TextManager.GetText(shop.Name)})");
-                                __instance.SetText("SkillDetails", TextManager.GetText(rewardSkill.Info));
+                                __instance.SetText("SkillName", $"{TextManager.GetText(rewardSkill.Name)} ({TextManager.GetText(shop.Name)})");
                                 break;
                             }
                         }
-                    } else
-                    {
-                        __instance.SetText("SkillName", item.name);
-                        __instance.SetText("SkillDetails", TextManager.GetText(rewardSkill.Info));
-                    }
-                } else if(!item.IsItemFromOurSlot())
-                {
-                    if(item.IsProgression())
-                    {
-                        __instance.SetText("SkillDetails", $"'{item.name}' from {item.player}'s {item.itemGame} (Important)");
-                    } else
-                    {
-                        __instance.SetText("SkillDetails", $"'{item.name}' from {item.player}'s {item.itemGame}");
-                    }
-                        __instance.SetText("SkillName", "Item");
-                    
-                } else
-                { //Bon Appetit Disctinctions
-                    __instance.SetText("SkillName", "Item");
-                    __instance.SetText("SkillDetails", item.name);
+                    } 
                 }
             }
 
@@ -273,6 +260,11 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("SequenceRewardItemGet")]
         public static void PreSequenceRewardItemGetl(UISphere __instance)
         {
+            if (!__instance.Sequence.IsFirst())
+            {
+                return;
+            }
+            
             UISphere.CharaInfo selectedCharacter = __instance.mSelectPanel.Chara;
             SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)selectedCharacter.ID);
             Skill skill = MasterDataBase<Skill>.Get((int)skillTree.Skill);
@@ -281,8 +273,9 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.Skill);
             SaveDataSkill saveData = SaveLoadController.Get<SaveDataSkill>();
             if (archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) {
-                if(item.itemType == ItemType.OtherGame || item.count > 0)
+                if(item.itemType != ItemType.AllItems || item.count > 1)
                 {
+                    //MelonLogger.Msg($"SequenceRewardItemGet {item}");
                     PatchDialogGetUI.currentItem = item;
                 } 
             }

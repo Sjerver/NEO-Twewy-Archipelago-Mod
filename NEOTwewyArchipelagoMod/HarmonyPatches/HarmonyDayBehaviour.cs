@@ -45,6 +45,11 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         {
             //MelonLogger.Msg($"Set Scenario Flag {(Scenario.EName)__0} to {__1}");
 
+            //if (Core.questReadyFlags.Values.Contains((Scenario.EName)__0))
+            //{
+            //    MelonLogger.Msg($"Set Scenario Flag {(Scenario.EName)__0} to {__1}");
+            //}
+
             Core.CheckEndOfChapterReward((Scenario.EName)__0, __1);
         }
     }
@@ -55,8 +60,14 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         {
             //MelonLogger.Msg($"Set ScenarioFlagData index {__0} name {ScenarioFlagList.flagNamesFromSaveIndex[__0]} to {__1}");
 
+            //if (Core.questReadyFlags.Values.Contains(ScenarioFlagList.flagNamesFromSaveIndex[__0]))
+            //{
+            //    MelonLogger.Msg($"Set Scenario Flag {ScenarioFlagList.flagNamesFromSaveIndex[__0]} to {__1}");
+            //}
+
             Core.CheckEndOfChapterReward(ScenarioFlagList.flagNamesFromSaveIndex[__0], __1);
 
         }
     }
+
 }

@@ -1,11 +1,10 @@
-﻿using Archipelago.MultiClient.Net.Enums;
-using Archipelago.MultiClient.Net.Models;
-using Harmony;
+﻿using Harmony;
 using Il2Cpp;
 using Il2CppMaster;
 using Il2CppSteamworks;
 using MelonLoader;
 using NEOTwewyArchipelagoMod;
+using NEOTwewyArchipelagoMod.HarmonyPatches;
 using Newtonsoft;
 using Newtonsoft.Json;
 using System.ComponentModel;
@@ -27,6 +26,9 @@ namespace NEOTwewyArchipelagoMod
 
         public static long DLC_LOCATION_MODIFIER = 1_900_000;
         public static long SCENARIO_LOCATION_MODIFIER   = 1_000_000;
+        public static long PLAYER_LOCATION_MODIFIER = 801_000;
+        public static long STRUGGLE_LOCATION_MODIFIER = 800_000;
+        public static long IMPRINT_KEYWORD_LOCATION_MODIFIER = 700_000;
         public static long SKILL_LOCATION_MODIFIER      = 600_000;
         public static long SOCIAL_NODE_LOCATION_MODIFIER = 500_000;
         public static long PIG_DROP_MODIFIER            = 410_000;
@@ -57,6 +59,18 @@ namespace NEOTwewyArchipelagoMod
             else if (id >= SCENARIO_LOCATION_MODIFIER)
             {
                 return LocationType.ScenarioReward;
+            }
+            else if (id >= PLAYER_LOCATION_MODIFIER)
+            {
+                return LocationType.PlayerCharacter;
+            }
+            else if(id >= STRUGGLE_LOCATION_MODIFIER)
+            {
+                return LocationType.Struggle;
+            }
+            else if (id >= IMPRINT_KEYWORD_LOCATION_MODIFIER)
+            {
+                return LocationType.ImprintKeyword;
             }
             else if (id >= SKILL_LOCATION_MODIFIER)
             {
@@ -111,6 +125,15 @@ namespace NEOTwewyArchipelagoMod
                 case LocationType.ScenarioReward:
                     gameID = gameID - SCENARIO_LOCATION_MODIFIER;
                     break;
+                case LocationType.ImprintKeyword:
+                    //No game id to get
+                    break;
+                case LocationType.PlayerCharacter:
+                    gameID = gameID - PLAYER_LOCATION_MODIFIER;
+                    break;
+                case LocationType.Struggle:
+                    gameID = gameID - STRUGGLE_LOCATION_MODIFIER;
+                    break;
                 case LocationType.Skill:
                     gameID = gameID - SKILL_LOCATION_MODIFIER;
                     break;
@@ -158,6 +181,18 @@ namespace NEOTwewyArchipelagoMod
                 case LocationType.ScenarioReward:
                     archiID = archiID + SCENARIO_LOCATION_MODIFIER;
                     break;
+                case LocationType.PlayerCharacter:
+                    archiID = archiID + PLAYER_LOCATION_MODIFIER;
+                    break;
+                case LocationType.Struggle:
+                    archiID = archiID + STRUGGLE_LOCATION_MODIFIER;
+                    break;
+                case LocationType.ImprintKeyword:
+                    if (ImprintDataManager.TryGetImprintLocationId(archiID, out archiID)) { } else
+                    {
+                        throw new KeyNotFoundException($"No game location mapping found for ImprintKeyword location {rawID.Value}");
+                    }                  
+                    break;
                 case LocationType.Skill:
                     archiID += SKILL_LOCATION_MODIFIER;
                     break;
@@ -201,147 +236,15 @@ namespace NEOTwewyArchipelagoMod
         }
     }
 
-    public class ArchipelagoItem
-    {
-        /// <summary>
-        /// The id of the item received from archipelago in game
-        /// May be the archipelago replacement id as well
-        /// </summary>
-        public long id { get; set; }
-        public string name { get; set; }
-        public ArchipelagoLocationID locationID { get; set; }
-        public string locationName { get; set; }
-        /// <summary>
-        /// The id of the item in the archipelago system
-        /// </summary>
-        public long archipelagoID { get; set; }
-        public string itemGame { get; set; }
-        /// <summary>
-        /// How many of the actual item this item represents
-        /// Example: 5 FP is only 1 item in the archipelago world
-        /// </summary>
-        public long count { get; set; }
-        /// <summary>
-        /// The player the item is for
-        /// </summary>
-        public string player { get; set; }
-
-        public ItemType itemType { get; set; }
-
-        public ItemFlags flags { get; set; }
-        public int location_playerID { get; set; }
-
-        [JsonConstructor]
-        public ArchipelagoItem(long id, string name, ArchipelagoLocationID locationID, string locationName, long archipelagoID, string itemGame, long count, string player, ItemType type, ItemFlags flags, int location_playerID)
-        {
-            this.id = id;
-            this.name = name;
-            this.locationID = locationID;
-            this.locationName = locationName;
-            this.archipelagoID = archipelagoID;
-            this.itemGame = itemGame;
-            this.count = count;
-            this.player = player;
-            this.itemType = type;
-            this.flags = flags;
-            this.location_playerID = location_playerID;
-        }
-
-        public ArchipelagoItem(long id, ScoutedItemInfo info)
-        {
-            long itemCount = 1;
-            ItemType itemType = ItemType.OtherGame;
-            if (info.ItemGame == Core.GAME_NAME && info.Player.Name == Config.Data.slotName)
-            {
-                itemCount = NEOTwewyDataManager.item_data[info.ItemName].count;
-                itemType = NEOTwewyDataManager.item_data[info.ItemName].type;
-            }
-
-            this.id = id;
-            name = info.ItemName;
-            locationID = new ArchipelagoLocationID(info.LocationId);
-            locationName = info.LocationName;
-            archipelagoID = info.ItemId;
-            itemGame = info.ItemGame;
-            count = itemCount;
-            player = info.Player.Name;
-            this.itemType = itemType;
-            flags = info.Flags;
-            location_playerID = Core.client.Slot;
-        }
-        /* The difference between ItemInfo and ScoutedItemInfo is:
-         * ItemInfo: Player is the one the item is LOCATED IN
-         * ScoutedItemInfo: Player is the one the item is FOR
-         */
-        public ArchipelagoItem(PendingItem pendingItem)
-        {
-            ItemInfo info = pendingItem.Item;
-            long id = ArchipelagoData.ReceivableRewards[pendingItem.Item.ItemId].id;
-
-            long itemCount = 1;
-            ItemType itemType = ItemType.OtherGame;
-            //Pending items are always for our game
-            itemCount = NEOTwewyDataManager.item_data[info.ItemName].count;
-            itemType = NEOTwewyDataManager.item_data[info.ItemName].type;
-
-
-            this.id = id;
-            name = info.ItemName;
-            locationID = new ArchipelagoLocationID(info.LocationId);
-            locationName = info.LocationName;
-            archipelagoID = info.ItemId;
-            itemGame = info.ItemGame;
-            count = itemCount;
-            player = Config.Data.slotName; //Item always for us
-            this.itemType = itemType;
-            flags = info.Flags;
-            location_playerID = info.Player.Slot;
-        }
-
-        public override string ToString()
-        {
-            return $"{id}/{archipelagoID}: {name} Ct:{count} [{locationID} {locationName}] [{itemGame} {player}] {itemType}";
-        }
-
-
-        public bool IsItemFromOurSlot()
-        {
-            return itemGame == Core.GAME_NAME && player == Config.Data.slotName;
-        }
-
-        public bool IsProgression()
-        {
-            return (flags & ItemFlags.Advancement) == ItemFlags.Advancement;
-        }
-
-        public HintStatus GetHintStatus()
-        {
-            if((flags & ItemFlags.Advancement) == ItemFlags.Advancement)
-            {
-                return HintStatus.Priority;
-            } else if((flags & ItemFlags.Trap) == ItemFlags.Trap)
-            {
-                return HintStatus.Avoid;
-            }
-            else if ((flags & ItemFlags.NeverExclude) == ItemFlags.NeverExclude)
-            {
-                return HintStatus.Priority;
-            }
-            else if ((flags & ItemFlags.None) == ItemFlags.None)
-            {
-                return HintStatus.NoPriority;
-            }
-            return HintStatus.Unspecified;
-        }
-    }
-
     public enum ItemType
     {
         OtherGame,
         AllItems,
         Skill,
         SocialNode,
-        VIP
+        VIP,
+        Keyword,
+        PlayerCharacter
     }
 
     public enum LocationType
@@ -356,7 +259,10 @@ namespace NEOTwewyArchipelagoMod
         PigDrop,
         DLC,
         SocialNode,
-        VIP
+        VIP,
+        ImprintKeyword,
+        Struggle,
+        PlayerCharacter
     }
 
     [TypeConverter(typeof(GameLocationIDTypeConverter))]

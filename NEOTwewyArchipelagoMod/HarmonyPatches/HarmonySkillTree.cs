@@ -37,42 +37,27 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
                 if(skillTree.mReleaseValue == 0) { continue; }
                 
-                GameLocationID gameLocationID = new GameLocationID(skillTree.Id + 1000);
-                ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
-
-                
-
                 bool relationshipFound = __instance.GetIsRelationshiptData((int)skillTree.Id);
                 bool skillGot = __instance.GetIsSkill(skillTree.mSkill);
                 
                 Shop shop = skillTree.GetShop();
                 SaveDataShop.IBrandInfo brandInfo = saveData.GetBrandInfo(inBrand);
 
-                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { continue; }
-                //else {MelonLogger.Msg($"BrandQuestClear: location {item.locationName} {skillTree.Id} (Shop: {shop.Name}) {shop.mBrand} -> {inBrand} {brandInfo.VipLevel}"); }
-
                 TriggerVIPLocations(inBrand, brandInfo);
+
+
+                GameLocationID gameLocationID = new GameLocationID(skillTree.Id + 1000);
+                ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
 
                 //The checks also do not occur if the "GetIsSkill" is true so we need to do something in that case if location not checked!
 
                 if (shop.mBrand != Brand.ELabel.NoBrand && shop.mBrand == inBrand && skillTree.mReleaseValue <= brandInfo.VipLevel)
                 {
-                    
+                    //MelonLogger.Msg($"Location {item.locationName} is correct {inBrand} and VIP level");
                     if (!Core.save.IsLocationChecked(archipelagoLocationID))
-                    {
-                        //Has the corresponding node been unlocked (relationship)?
-                        if (relationshipFound || skillGot)
-                        {
-                            //Node has been found already, so we need to manually unlock the location since the relationshipMet will not be set again
-                            //MelonLogger.Msg("Node has been found already, so we need to manually unlock the location since the relationshipMet will not be set again");
-                            __instance.SetIsRelationshipData((int)skillTree.Id, true);
-                            allowNormalCodeExecution = false;
-                        }
-                        else
-                        {
-                            //Else: Node has not been found yet, so we can continue normal code, since next time location is found instead
-                            //MelonLogger.Msg("Node has not been found yet, so we can continue normal code, since next time location is found instead");
-                        }
+                    { //Since there might be multiple Nodes for one brand, we cannot call the normal behaviour!
+                        __instance.SetIsRelationshipData((int)skillTree.Id, true);
+                        allowNormalCodeExecution = false;
                     }
                     else
                     {
@@ -123,9 +108,8 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
                     outSkillTree = MasterDataBase<SkillTree>.Get(node);
                     bool relationshipFound = __instance.GetIsRelationshiptData(node);
                     bool skillGot = __instance.GetIsSkill(outSkillTree.mSkill);
+                    //MelonLogger.Msg($"For shop {(int)inShop} {relationshipFound} {skillGot}");
 
-                    //We dont actually need to execute the code if the location is not relevant
-                    if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { continue; }
 
                     //Quest done?
                     if (shop.mBrand == Brand.ELabel.NoBrand && outSkillTree.mReleaseValue <= inPurchaseNum)
@@ -158,6 +142,7 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 //MelonLogger.Msg("No nodes found for this shop in SHOP_TO_NODES mapping, proceeding with normal code execution.");
             }
+            //MelonLogger.Msg(allowNormalCodeExecution);
             return allowNormalCodeExecution;
         }
 
@@ -212,11 +197,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         [HarmonyPatch("SetIsRelationshipData")]
         public static bool SetIsRelationshipData(int inIndex, bool inIsSet)
         {
+            //MelonLogger.Msg($"SetIsRelationshipData {inIndex} {inIsSet}");
             //We want to execute real code if we cant find location in seed
             GameLocationID gameLocationID = new GameLocationID(inIndex + 1000);
             ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
-            if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
-
+            if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) {
+                if (Core.DEBUG) {
+                    MelonLogger.Msg($"SNS {archipelagoLocationID} queued but not a valid location");
+                }
+                //MelonLogger.Msg($"No Archipelago for {inIndex}");
+                return true; 
+            }
             if (FieldManagerSkillPatch.currentItem >= 0)
             { //An Item currently stored, that we want to give without triggering archipelago
                 FieldManagerSkillPatch.currentItem = -1;
@@ -379,14 +370,17 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
         [HarmonyPrefix]
         [HarmonyPatch("Evaluate")]
-        public static void Evaluate(int index)
+        public static void Evaluate(int self, int index)
         {
-            if((int)ScenarioIndexKind.CharaRelationship == index)
+            
+            if((int)ScenarioIndexKind.CharaRelationship == self)
             {
-                MelonLogger.Error("Evaluate ScenarioIndexKind.CharaRelationship does exist");
-            } else if((int)ScenarioIndexKind.CharaHaveMet == index)
+                SkillTree skillTree = MasterDataBase<SkillTree>.Get(index);
+                MelonLogger.Error($"Evaluate ScenarioIndexKind.CharaRelationship does exist for {TextManager.GetText(skillTree.CharaName)}");
+            } else if((int)ScenarioIndexKind.CharaHaveMet == self)
             {
-                MelonLogger.Error("Evaluate ScenarioIndexKind.CharaHaveMet does exist");
+                SkillTree skillTree = MasterDataBase<SkillTree>.Get(index);
+                MelonLogger.Error($"Evaluate ScenarioIndexKind.CharaHaveMet does exist for {TextManager.GetText(skillTree.CharaName)}");
             }
         }
     }
@@ -400,26 +394,34 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
     {
         [HarmonyPrefix]
         [HarmonyPatch("GetLineStatus")]
-        public static bool PreGetLineStatus(SkillTree.ELabel inSkillTreeID,ref FieldSkillTreeData.ELineStatus __result, bool inCurrentDayStatus = false)
+        public static bool PreGetLineStatus(SkillTree.ELabel inSkillTreeID, ref FieldSkillTreeData.ELineStatus __result, bool inCurrentDayStatus = false)
         {
             //Get Relationship Location
             GameLocationID gameLocationID = new GameLocationID((int)inSkillTreeID + 1000);
             ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
 
             //Skip custom code if location is not relevant
-            if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
+            //if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
 
             SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)inSkillTreeID);
-            
-            if((int)skillTree.ConnectDay > Core.furthestDayReached)
+
+            if ((int)skillTree.ConnectDay > Core.furthestDayReached)
             { //Should not be connected, therfore we set it custom so it ignores the relationship that may be established
                 __result = FieldSkillTreeData.ELineStatus.NotConnect;
                 return false;
-            } else
+            }
+            else
             {
                 return true;
-            }     
+            }
         }
+
+        //[HarmonyPostfix]
+        //[HarmonyPatch("GetLineStatus")]
+        //public static void PostGetLineStatus(SkillTree.ELabel inSkillTreeID, ref FieldSkillTreeData.ELineStatus __result, bool inCurrentDayStatus = false)
+        //{
+        //    MelonLogger.Msg($"{inSkillTreeID} => {__result}");
+        //}
     }
 
 
@@ -621,14 +623,29 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
 
     }
 
-    //[HarmonyPatch(typeof(FieldMapUIComicEventInfo))]
-    //public static class FieldMapUIComicEventInfoPatch
-    //{
-    //    [HarmonyPrefix]
-    //    [HarmonyPatch("CheckRelationship")]
-    //    public static void PreCheckRelationship(FieldMapUIComicEventInfo __instance)
-    //    {
-    //        MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.LightBlue, $"CheckRelationship occured for {__instance.m_CheckRelationship}");
-    //    }
-    //}
+    [HarmonyPatch(typeof(FieldMapUIComicEventInfo))]
+    public static class FieldMapUIComicEventInfoPatch
+    {
+        [HarmonyPrefix]
+        [HarmonyPatch("CheckRelationship")]
+        public static bool PreCheckRelationship(FieldMapUIComicEventInfo __instance)
+        {
+            if(__instance.m_CheckRelationship != SkillTree.ELabel.Invalid)
+            {
+                GameLocationID gameLocationID = new GameLocationID((int)__instance.m_CheckRelationship + 1000);
+                ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.SocialNode);
+
+                //Skip custom code if location is not relevant
+                if (!archipelagoLocationID.TryGetItem(out ArchipelagoItem item)) { return true; }
+                //MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.LightBlue, $"CheckRelationship occured for {__instance.m_CheckRelationship}");
+                if (Core.save.IsLocationChecked(archipelagoLocationID) && __instance.m_UIAnimatorSequence != null)
+                {
+                    __instance.m_UIAnimatorSequence.PlayAnimator("UIInduction_cp_check");
+                    
+                }
+                return false;
+            }
+            return true;
+        }
+    }
 }

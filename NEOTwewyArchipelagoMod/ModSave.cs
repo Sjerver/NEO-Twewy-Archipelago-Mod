@@ -224,11 +224,10 @@ namespace NEOTwewyArchipelagoMod
 
                     case LocationType.NoiseDrop:
                     case LocationType.PigDrop:
-                        //Badges can be done normally, count 1 only
-                        //Therfore we cant let everything be handled via receivedItems
-
-                        archipelagoItemCheck = true;
+                        //We can show everything in the drop scroll menu now!
+                        //Therefore now need to show archipelagoItems extra!
                         break;
+
 
                     case LocationType.ShopGood:
                         //Shops can display archi items naturally
@@ -238,6 +237,16 @@ namespace NEOTwewyArchipelagoMod
                     case LocationType.Skill:
                         //Skills can display archi item naturally
                         //Everything but "container items" are handled via server
+                        break;
+
+                    case LocationType.ImprintKeyword:
+                    case LocationType.PlayerCharacter:
+                        //Cannot display anything naturally, most is handled by server
+                        archipelagoItemCheck = true;
+                        break;
+
+                    case LocationType.Struggle:
+                        //Can display AllItems/ArchiItems naturally, everything else is handled by server
                         break;
 
                     case LocationType.Vanilla:
@@ -261,8 +270,13 @@ namespace NEOTwewyArchipelagoMod
 
                         case ItemType.SocialNode:
                         case ItemType.VIP:
+                        case ItemType.Keyword:
                             //MelonLogger.MsgDirect(MelonLoader.Logging.ColorARGB.Red,"CharacterNode item not implemented yet");
                             //Currently we dont need to do anything here, since always handled by server
+                            break;
+
+                        case ItemType.PlayerCharacter:
+                            //does not have a "Natural" display but is triggered after receive from server
                             break;
 
                         default:
@@ -292,6 +306,13 @@ namespace NEOTwewyArchipelagoMod
         {
             if (Core.syncState == SyncState.WrongSeed) { return; }
             Data.checkedLocations.Add(location);
+            Save();
+        }
+
+        public void RemoveCheckedLocation(ArchipelagoLocationID location)
+        {
+            if (Core.syncState == SyncState.WrongSeed) { return; }
+            Data.checkedLocations.Remove(location);
             Save();
         }
 
@@ -354,7 +375,7 @@ namespace NEOTwewyArchipelagoMod
         {
             if (Data.hintedForDay.ContainsKey(day))
             {
-                MelonLogger.Msg($"{day} ->{Data.hintedForDay[day]}");
+                //MelonLogger.Msg($"{day} ->{Data.hintedForDay[day]}");
                 return Data.hintedForDay[day];
             }
             return false;

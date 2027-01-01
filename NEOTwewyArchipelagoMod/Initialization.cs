@@ -1,6 +1,7 @@
 ﻿using Il2CppMaster;
 using Il2CppUI.Utility;
 using MelonLoader;
+using NEOTwewyArchipelagoMod.HarmonyPatches;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +18,7 @@ namespace NEOTwewyArchipelagoMod
         private static bool __shopGoodsInitialized = false;
         private static bool __pigInitialized = false;
         private static bool __snsPointsInitialized = false;
+        private static bool __struggleInitialized = false;
 
         public static bool isSynced() { return Core.syncState != SyncState.WrongSeed; }
 
@@ -26,6 +28,8 @@ namespace NEOTwewyArchipelagoMod
             InitializeShopGoods();
             InitializePigDrops();
             InitializeSNSPoints();
+            InitializeStruggle();
+            IconReplacement.ExtractSprites();
         }
 
         public static void InitializeNoiseDrops()
@@ -95,57 +99,39 @@ namespace NEOTwewyArchipelagoMod
                 if (Core.save.TryGetArchipelagoItem(gameLocationID.ToArchipelagoLocation(LocationType.ShopGood), out ArchipelagoItem archiItem))
                 {//If the shop good is an location
                     //if (Core.DEBUG) { MelonLogger.Msg($"At {archiItem.locationName} replaced {good.mItem} with {archiItem.name} "); }
-                    if (NEOTwewyDataManager.NON_SHOP_ITEMS.Contains(archiItem.id) || archiItem.itemType != ItemType.AllItems)
-                    { //Certain items need to be handled via archipelago
-                        good.mItem = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
-                    }
-                    else
+                    if ((good.Exchange == GoodsExchange.ELabel.Invalid && archiItem.WorksNaturallyInShop()) || archiItem.WorksNaturallyInShopExchange())
                     {
                         good.mItem = (AllItems.ELabel)archiItem.id;
+                    }
+                    else
+                    {//Certain items need to be handled via archipelago
+                        good.mItem = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
+                        
+                    }
+                    var exchanges = MasterDataBase<GoodsExchange>.Array;
+                    if (good.Exchange != GoodsExchange.ELabel.Invalid)
+                    { //Multiply items needed for exchanges that you usually do multiple times
+                        //MelonLogger.Msg($"Pre loop for {(int)good.Exchange}: ItemCount{exchanges[(int)good.Exchange].ItemCount.Count} Items{exchanges[(int)good.Exchange].mItem.Count}");
+                        for (int i = 0; i < exchanges[(int)good.Exchange].mItem.Count; i++)
+                        {
+                            //MelonLogger.Msg($"Start loop for {i}");
+                            int material = (int)exchanges[(int)good.Exchange].mItem[i];
+                            int materialCount = exchanges[(int)good.Exchange].mItemCount[i];
+                            //MelonLogger.Msg($"{i} < {exchanges[(int)good.Exchange].ItemCount.Count}");
+
+                            int newValue = Math.Max(materialCount, ExchangeDataManager.GetExchangeMaterialRequired((int)good.Exchange, material));
+                            newValue *= ExchangeDataManager.GetExchangeMultiplier((int)good.Exchange);
+                            //MelonLogger.Msg($"{(int)good.Exchange} {material}: {materialCount}-> {newValue}");
+                            exchanges[(int)good.Exchange].mItemCount[i] = newValue;
+                            //MelonLogger.Msg($"End loop for {i}");
+                        }
                     }
 
                     AllItems itemObject = MasterDataBase<AllItems>.Get((int)good.mItem);
                     //MelonLogger.Msg($"ItemObject {itemObject}");
                     ItemConst.EItemType itemType = itemObject.ItemType;
                     //MelonLogger.Msg($"itemType {itemType}");
-                    int[] itemCount;
-                    if (itemType == ItemConst.EItemType.Badge)
-                    { //Check if the item is a pin
-                        Badge badge = MasterDataBase<Badge>.Get((int)UIUtility.GetBadgeLabel(itemObject));
-                        //MelonLogger.Msg($"badge {badge}");
-                        if (badge.mPsychic == Psychic.EName.Invalid)
-                        {// Non combat Pin
-                            if (badge.mBadgeCategory == ItemConst.EBadgeCategoryType.Material)
-                            {
-                                //MaterialPins
-                                int consistentCount = (int)archiItem.count;
-                                itemCount = [consistentCount, consistentCount, consistentCount, consistentCount];
-                            }
-                            else
-                            {
-                                if (good.mItem == (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID)
-                                {//Archipelago Badge can be bought once per shop good
-                                    itemCount = [1, 1, 1, 1];
-                                }
-                                else
-                                {//Money Pins can only be bought once
-                                    itemCount = [1, 1, 1, 1];
-                                }
-                            }
-                        }
-                        else
-                        { //Normal Combat Pins
-                            itemCount = [1, 2, 3, 99];
-                        }
-                    }
-                    else if (itemType == ItemConst.EItemType.Costume)
-                    { //Threads
-                        itemCount = [1, 2, 2, 6];
-                    }
-                    else
-                    {  //Book/Music
-                        itemCount = [1, 1, 1, 1];
-                    }
+                    int[] itemCount = [1, 1, 1, 1];
                     good.mItemCount[0] = itemCount[0]; good.mItemCount[1] = itemCount[1]; good.mItemCount[2] = itemCount[2]; good.mItemCount[3] = itemCount[3];
                     //if (Core.DEBUG) { MelonLogger.Msg($"itemCount  = [{good.mItemCount[0]},{good.mItemCount[1]},{good.mItemCount[2]},{good.mItemCount[3]},"); }
                 }
@@ -254,6 +240,48 @@ namespace NEOTwewyArchipelagoMod
                             skill.mShopReward = (AllItems.ELabel)item.id;
                         }
 
+                    }
+                }
+            }
+        }
+
+        public static void InitializeStruggle()
+        {
+            if (!__struggleInitialized && isSynced())
+            {
+                __struggleInitialized = true;
+                var struggles = MasterDataBase<StruggleRewards>.Array;
+                foreach (StruggleRewards struggle in struggles)
+                {
+                    var rewards = struggle.mReward1st;
+                    for (int i = 0; i < rewards.Length; i++)
+                    {
+                        //Change Points to be percentage of the original value
+                        double percentage = ModOptions.scramble_points / 100;
+                        struggle.mPoint[i] = (int)Math.Round(((double)struggle.mPoint[i] * percentage) /100d) * 100;
+                        
+                        if (Core.DEBUG) {
+                            MelonLogger.Msg($"Struggle {struggle.mId} reward {i} points changed to {struggle.mPoint[i]}");
+                            struggle.mPoint[i] = 1 * (4 - i); 
+                        }
+
+                        //Archipelago item initialization
+                        GameLocationID gameLocationID = new GameLocationID(struggle.mId * 10 + i);
+                        ArchipelagoLocationID archipelagoLocationID = gameLocationID.ToArchipelagoLocation(LocationType.Struggle);
+
+                        if(Core.save.TryGetArchipelagoItem(archipelagoLocationID, out ArchipelagoItem item))
+                        {
+                            if (item.itemType != ItemType.AllItems || item.id == NEOTwewyDataManager.DIVE_FP_ID)
+                            { //Does that cover FP?
+                                struggle.mReward1st[i] = (AllItems.ELabel)Core.ARCHIPELAGO_ITEM_ID;
+                                struggle.mReward1stCount[i] = 1;
+                            }
+                            else
+                            {
+                                struggle.mReward1st[i] = (AllItems.ELabel)item.id;
+                                struggle.mReward1stCount[i] = (int)item.count;
+                            }
+                        }
                     }
                 }
             }

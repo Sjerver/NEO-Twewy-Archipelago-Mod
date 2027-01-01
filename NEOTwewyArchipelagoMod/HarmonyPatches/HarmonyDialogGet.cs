@@ -2,9 +2,11 @@
 using Il2Cpp;
 using Il2CppCriAtomDebugDetail;
 using Il2CppCysharp.Text;
+using Il2CppInterop.Runtime;
 using Il2CppMaster;
 using Il2CppSystem;
 using Il2CppSystem.Linq;
+using Il2CppUI;
 using Il2CppUI.Utility;
 using MelonLoader;
 using System;
@@ -13,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.UI;
 using static MelonLoader.MelonLogger;
 
 namespace NEOTwewyArchipelagoMod.HarmonyPatches
@@ -24,11 +27,35 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
         //Item of the currently to open dialogGetUI
         public static ArchipelagoItem currentItem = null;
 
+        public static void ArchiItemGetDialog(ArchipelagoItem item , Il2CppSystem.Action onUIEndEvent, Il2CppSystem.Action<DialogGetUI> onEnded)
+        {
+            long item_id = item.id;
+            if (item.itemType == ItemType.PlayerCharacter)
+            { //Trigger here because of safety
+                item_id = Core.ARCHIPELAGO_ITEM_ID;
+            }
+
+            currentItem = item;
+            int num = 1;
+
+            DialogGetUI.OpenItemGetDialog(
+                    (AllItems.ELabel)item_id,
+                    num,
+                    onUIEndEvent,
+                    onEnded
+                );
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch("OpenItemGetDialog")]
         public static void PreItemGetDialog(AllItems.ELabel itemID, ref int num, Il2CppSystem.Action onUIEndEvent, Il2CppSystem.Action<DialogGetUI> onEnded)
         {
-            if (num < 0) //&& (long)itemID == Core.ARCHIPELAGO_ITEM_ID
+            //MelonLogger.Msg($"OpenItemGetDialog {currentItem}");
+            if (currentItem != null && num > 0)
+            {
+                return;
+            }
+            else if (num < 0) //&& (long)itemID == Core.ARCHIPELAGO_ITEM_ID
             {
                 //MelonLogger.Msg($"Received location {-(num)} as Archipelago Item dialogue");  
                 ArchipelagoLocationID locationID = new ArchipelagoLocationID(-(num));
@@ -73,12 +100,12 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             }
         }
 
-        public static void SetSprite(DialogGetUI __instance, Sprite sprite)
+        public static void SetImage(DialogGetUI __instance, Image image)
         {
-            __instance.mItemImage.sprite = sprite;
+            __instance.mItemImage = image;
             if (__instance.mBadge)
             {
-                __instance.mBadge.mBadgeImage.sprite = sprite;
+                __instance.mBadge.mBadgeImage = image;
             }
             
         }
@@ -93,35 +120,25 @@ namespace NEOTwewyArchipelagoMod.HarmonyPatches
             {
                 //MelonLogger.Msg($"Changing text for {currentItem.name}"); 
                 __instance.SetMainText(currentItem.name);
-                __instance.SetSubText($"A pin reminiscent of {currentItem.player}'s {currentItem.itemGame}.");
+                __instance.SetSubText(currentItem.description);
 
                 //Special behaviour for ArchipelagoItems from our game!
-
                 if (currentItem.IsItemFromOurSlot())
                 {
-                    IconReplacement.SetCustomSprite(currentItem, sprite => SetSprite(__instance, sprite));
+                    Image oldImage = __instance.mItemImage;
+                    if (__instance.mBadge)
+                    {
+                        oldImage = __instance.mBadge.mBadgeImage;
+                    }
+                    IconReplacement.SetCustomSprite(currentItem, oldImage, image => SetImage(__instance, image));
+                }
 
-                    //ItemType special SubText Handling?
-                    if (currentItem.itemType == ItemType.AllItems)
-                    {
-                        AllItems allItem = MasterDataBase<AllItems>.Get((int)currentItem.id);
-                        __instance.SetSubText(TextManager.GetText(allItem.Info));
-
-                    }
-                    else if (currentItem.itemType == ItemType.SocialNode)
-                    { 
-                        SkillTree skillTree = MasterDataBase<SkillTree>.Get((int)currentItem.id);
-                        __instance.SetSubText($"Unlocks their respective node in the Social Network.");
-                    }
-                    else if (currentItem.itemType == ItemType.VIP)
-                    {
-                        __instance.SetSubText($"Increases VIP level for this brand by 1.");
-                    }
-                    else if (currentItem.itemType == ItemType.Skill)
-                    {
-                        Skill skill = MasterDataBase<Skill>.Get((int)currentItem.id);
-                        __instance.SetSubText($"{TextManager.GetText(skill.Info)}");
-                    }
+                if (currentItem.IsOurLocation())
+                { //Com_Get is an image not a text so doesnt work sadly
+                    //__instance.SetText("Com_Get",item.locationName)
+                } else
+                {
+                    //__instance.SetText("Com_Get",$"From {item.player}")
                 }
 
             }
