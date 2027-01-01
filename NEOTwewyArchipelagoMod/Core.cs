@@ -18,7 +18,7 @@ using UnityEngine;
 using static Il2CppRootMotion.FinalIK.InteractionObject;
 using static MelonLoader.MelonLogger;
 
-[assembly: MelonInfo(typeof(NEOTwewyArchipelagoMod.Core), "NEOTwewyArchipelagoMod", "0.1.0", "Sjerver", null)]
+[assembly: MelonInfo(typeof(NEOTwewyArchipelagoMod.Core), "NEOTwewyArchipelagoMod", "0.2.0", "Sjerver", null)]
 [assembly: MelonGame("SQUARE ENIX", "NEO: The World Ends with You")]
 
 namespace NEOTwewyArchipelagoMod
